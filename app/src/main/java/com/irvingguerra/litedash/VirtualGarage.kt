@@ -54,11 +54,24 @@ internal fun VirtualGarage(d: Dependencies, open: (SettingsSection) -> Unit) {
     val intervalMonths = months.toIntOrNull()?.takeIf { it in 1..120 }
     val validInterval = (interval.isBlank() || intervalKm != null) &&
         (months.isBlank() || intervalMonths != null) && (intervalKm != null || intervalMonths != null)
-    when (tabs(listOf(R.string.garage_tab_vehicle, R.string.garage_service_due, R.string.garage_fuel, R.string.garage_backup), "garage")) {
+    when (tabs(listOf(R.string.garage_tab_vehicle, R.string.garage_service_due, R.string.garage_fuel, R.string.garage_backup, R.string.tab_sensors), "garage")) {
         2 -> { GarageFuel(history); return }
         3 -> { GarageBackup(history, trip); return }
+        4 -> {
+            SettingsCard("OBD2") {
+                Label("Sensores em tempo real, gráficos e diagnóstico pelo adaptador conectado.", Typography.body)
+                for (page in WorkshopPage.entries) {
+                    Button(stringResource(page.title), {
+                        d.obdModule = true
+                        openWorkshopPage(page)
+                        open(SettingsSection.WORKSHOP)
+                    }, primary = page == WorkshopPage.SENSORS)
+                }
+            }
+            return
+        }
         0 -> {
-            GarageShowroom(d) { open(SettingsSection.CAR) }
+            GaragePhotoProfile(d)
 
             SettingsCard {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
