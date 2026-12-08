@@ -1,0 +1,72 @@
+package com.irvingguerra.litedash
+
+import android.os.SystemClock
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.irvingguerra.litedash.core.ui.Button
+import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.Typography
+import com.irvingguerra.litedash.core.vehicle.Signal
+import com.irvingguerra.litedash.core.vehicle.watch
+import kotlinx.coroutines.delay
+import java.util.Locale
+
+internal fun freshFix(ageMs: Long, accuracy: Float): Boolean =
+    ageMs in 0..5000 && accuracy.isFinite() && accuracy in 0f..30f
+
+internal fun compassDirection(degrees: Float): String {
+    if (!degrees.isFinite()) return "—"
+    val normalized = ((degrees % 360f) + 360f) % 360f
+    return listOf("N", "NE", "L", "SE", "S", "SO", "O", "NO")[((normalized + 22.5f) / 45f).toInt() % 8]
+}
+
+@Composable
+internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
+    var page by rememberSaveable { mutableStateOf(0) }
+    SettingsCard("KLS Lab") {
+        Button("Off-Road · GPS", { page = 0 }, primary = page == 0)
+        Button("Engine Monitor", { page = 1 }, primary = page == 1)
+        Button("Vehicle Scanner", { d.obdModule = true; openWorkshopPage(WorkshopPage.SENSORS); open(SettingsSection.WORKSHOP) })
+    }
+    if (page == 0) KlsOffRoad(d) else KlsEngineMonitor(d)
+}
+
+@Composable
+private fun KlsOffRoad(d: Dependencies) {
+    LifecycleResumeEffect(d.trip) {
+        d.trip.acquire()
+        onPauseOrDispose { d.trip.release() }
+    }
+    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(Unit) {
+        while (true) { now = SystemClock.elapsedRealtime(); delay(1000) }
+    }
+    val fix = d.trip.position
+    val valid = fix != null && fix.hasAccuracy() && freshFix(now - fix.elapsedRealtimeNanos / 1000000, fix.accuracy)
+    SettingsCard("KLS Off-Road", "Rumo GPS exige movimento; altitude e posição dependem da precisão do GPS. Não é um instrumento de segurança.") {
+        Label(if (valid) "GPS atualizado" else "GPS indisponível ou desatualizado", Typography.subtitle)
+        Label("Rumo: " + (if (valid && fix?.hasBearing() == true) compassDirection(fix.bearing) else "—"), Typography.body)
+        Label("Altitude: " + (if (valid && fix?.hasAltitude() == true) String.format(Locale.getDefault(), "%.0f m", fix.altitude) else "—"), Typography.body)
+        Label("Latitude: " + (if (valid && fix != null) String.format(Locale.US, "%.5f", fix.latitude) else "—"), Typography.body)
+        Label("Longitude: " + (if (valid && fix != null) String.format(Locale.US, "%.5f", fix.longitude) else "—"), Typography.body)
+        Label("Precisão: " + (if (valid && fix != null) String.format(Locale.getDefault(), "%.0f m", fix.accuracy) else "—"), Typography.body)
+    }
+}
+
+@Composable
+private fun KlsEngineMonitor(d: Dependencies) {
+    SettingsCard("KLS Engine Monitor", "Somente leituras disponíveis no barramento. Traço indica ausência de dados.") {
+        if (!d.obdModule) {
+            Button("Ativar OBD2", { d.obdModule = true })
+        } else {
+            for (signal in listOf(Signal.RPM, Signal.COOLANT, Signal.OIL, Signal.VOLTAGE, Signal.LOAD, Signal.BOOST)) {
+                key(signal) {
+                    val value = d.bus.watch(signal)
+                    Label(stringResource(sensorName(signal)) + ": " + (value?.let { sensorText(signal, it, d.prefs.units, currentLocale()) } ?: "—"), Typography.body)
+                }
+            }
+        }
+    }
+}

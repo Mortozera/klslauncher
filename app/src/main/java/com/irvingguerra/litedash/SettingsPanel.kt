@@ -50,7 +50,7 @@ import com.irvingguerra.litedash.core.ui.blockTouches
 /** Secciones de Ajustes en el orden del menú: cada cosa vive en un solo lugar. */
 enum class SettingsSection(val title: Int) {
     CAR(R.string.your_car), GARAGE(R.string.virtual_garage), APPEARANCE(R.string.appearance), APPS(R.string.apps_section), WORKSHOP(R.string.workshop),
-    TIRES(R.string.tires), WHEEL(R.string.wheel), MODULES(R.string.modules), PHONE(R.string.phone_section), SYSTEM(R.string.about_help),
+    TIRES(R.string.tires), WHEEL(R.string.wheel), MODULES(R.string.modules), PHONE(R.string.phone_section), SYSTEM(R.string.about_help), KLS_LAB(R.string.kls_lab),
 }
 
 /**
@@ -73,6 +73,7 @@ private fun SettingsSection.icon() = when (this) {
     SettingsSection.PHONE -> Icons.phone
     SettingsSection.MODULES -> Icons.settings
     SettingsSection.SYSTEM -> Icons.info
+    SettingsSection.KLS_LAB -> Icons.dashboard
 }
 
 /**
@@ -146,6 +147,7 @@ fun SettingsPanel(
                         SettingsSection.MODULES -> Modules(d, revision, open = { section = it })
                         SettingsSection.PHONE -> PhoneSettings(d)
                         SettingsSection.SYSTEM -> SystemSettings(d)
+                        SettingsSection.KLS_LAB -> KlsLab(d) { section = it }
                     }
                 }
             }

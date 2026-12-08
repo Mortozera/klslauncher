@@ -1035,4 +1035,5 @@
     <string name="garage_backup_saved">Copia guardada.</string>
     <string name="garage_backup_restored">Historial restaurado.</string>
     <string name="garage_backup_error">No se pudo leer o guardar la copia.</string>
+    <string name="kls_lab" translatable="false">KLS Lab</string>
 </resources>
