@@ -926,4 +926,24 @@
     <string name="design_black_gold_tagline">Negro y oro, instrumentos elegantes</string>
     <string name="design_adventure">Adventure</string>
     <string name="design_adventure_tagline">Verde y grafito, estilo aventura</string>
+    <string name="design_cyber_blue" translatable="false">Cyber Blue 4K</string>
+    <string name="design_cyber_blue_tagline" translatable="false">KLS Future · Cyber Blue 4K</string>
+    <string name="design_black_gold_elite" translatable="false">Black Gold Elite</string>
+    <string name="design_black_gold_elite_tagline" translatable="false">KLS Future · Black Gold Elite</string>
+    <string name="design_carbon_racing_x" translatable="false">Carbon Racing X</string>
+    <string name="design_carbon_racing_x_tagline" translatable="false">KLS Future · Carbon Racing X</string>
+    <string name="design_cyberpunk_future" translatable="false">Cyberpunk 2077</string>
+    <string name="design_cyberpunk_future_tagline" translatable="false">KLS Future · Cyberpunk 2077</string>
+    <string name="design_white_titanium" translatable="false">White Titanium</string>
+    <string name="design_white_titanium_tagline" translatable="false">KLS Future · White Titanium</string>
+    <string name="design_jeep_tactical" translatable="false">Jeep Tactical</string>
+    <string name="design_jeep_tactical_tagline" translatable="false">KLS Future · Jeep Tactical</string>
+    <string name="design_space_infinity" translatable="false">Space Infinity</string>
+    <string name="design_space_infinity_tagline" translatable="false">KLS Future · Space Infinity</string>
+    <string name="design_solar_fusion" translatable="false">Solar Fusion</string>
+    <string name="design_solar_fusion_tagline" translatable="false">KLS Future · Solar Fusion</string>
+    <string name="design_matrix_hud" translatable="false">Matrix HUD</string>
+    <string name="design_matrix_hud_tagline" translatable="false">KLS Future · Matrix HUD</string>
+    <string name="design_quantum_glass" translatable="false">Quantum Glass</string>
+    <string name="design_quantum_glass_tagline" translatable="false">KLS Future · Quantum Glass</string>
 </resources>

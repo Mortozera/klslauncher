@@ -28,15 +28,23 @@ class DesignsTest {
 
     @Test
     fun eightDesignsWithTheirOwnLayoutsAndGraphiteFirst() {
-        assertEquals(listOf("graphite", "cloud", "track", "route", "neon", "emerald", "black_gold", "adventure"), DESIGNS.map { it.id })
+        assertEquals(listOf("graphite", "cloud", "track", "route", "neon", "emerald", "black_gold", "adventure"), DESIGNS.take(8).map { it.id })
         // Cada uno con su acomodo, en el orden de las plantillas de Diseño (las de Columna y Bosque se quedan sin
         // Diseño: las páginas que ya las tienen se siguen armando con ellas; la de Arena es ahora la de Esmeralda).
         assertEquals(DESIGN_TEMPLATES.toSet(), DESIGNS.map { it.template }.toSet())
-        assertEquals(DESIGNS.size, DESIGNS.map { it.template }.toSet().size)
+        assertEquals(8, DESIGNS.take(8).map { it.template }.toSet().size)
         assertEquals(DESIGNS.size, DESIGNS.map { it.id }.toSet().size)
         assertEquals("graphite", FACTORY_DESIGN.id)
         // Todos con su fondo de litedash.dev menos Ruta (su fondo es el mapa).
-        assertEquals(listOf("route", "black_gold", "adventure"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
+        assertEquals(listOf("route", "black_gold", "adventure"), DESIGNS.take(8).filter { it.wallpaper == null }.map { it.id })
+    }
+
+    @Test
+    fun futureCollectionHasTenPresetsAndPreservesCatalogCar() {
+        val future = DESIGNS.drop(8)
+        assertEquals(10, future.size)
+        assertEquals(10, future.map { it.accent }.toSet().size)
+        for (design in future) assertEquals(mine.carColor, design.over(mine, ownCar = true).carColor)
     }
 
     @Test

@@ -94,6 +94,16 @@ val DESIGNS = listOf(
         wallpaper = null, carColor = Color(0xFFE8E8E8), cardColor = Color(0xFF25372B), accent = Color(0xFFB5D477),
         cardOpacity = glass(0.55f),
     ),
+    Design("cyber_blue", R.string.design_cyber_blue, R.string.design_cyber_blue_tagline, Template.DESIGN_GRAPHITE, ThemeMode.DARK, wallpaper = null, carColor = Color(0xFFC9CED4), cardColor = Color(0xFF101F35), accent = Color(0xFF4CC9FF), cardOpacity = glass(0.35f), mapPalette = MapPalettes.INTERFACE),
+    Design("black_gold_elite", R.string.design_black_gold_elite, R.string.design_black_gold_elite_tagline, Template.DESIGN_COLUMN, ThemeMode.DARK, wallpaper = null, carColor = Color(0xFFC9CED4), cardColor = Color(0xFF29241A), accent = Color(0xFFE8BE65), cardOpacity = glass(0.65f), mapPalette = MapPalettes.INTERFACE),
+    Design("carbon_racing_x", R.string.design_carbon_racing_x, R.string.design_carbon_racing_x_tagline, Template.DESIGN_TRACK, ThemeMode.DARK, wallpaper = null, carColor = Color(0xFFC9CED4), cardColor = Color(0xFF26151A), accent = Color(0xFFFF453A), cardOpacity = glass(0.7f), mapPalette = MapPalettes.INTERFACE),
+    Design("cyberpunk_future", R.string.design_cyberpunk_future, R.string.design_cyberpunk_future_tagline, Template.DESIGN_NEON, ThemeMode.DARK, wallpaper = null, carColor = Color(0xFFC9CED4), cardColor = Color(0xFF291542), accent = Color(0xFFFF4FCE), cardOpacity = glass(0.4f), mapPalette = MapPalettes.INTERFACE),
+    Design("white_titanium", R.string.design_white_titanium, R.string.design_white_titanium_tagline, Template.DESIGN_CLOUD, ThemeMode.LIGHT, wallpaper = null, carColor = Color(0xFFC9CED4), cardColor = Color(0xFFDCE5ED), accent = Color(0xFF426B99), cardOpacity = glass(0.55f), mapPalette = MapPalettes.INTERFACE),
+    Design("jeep_tactical", R.string.design_jeep_tactical, R.string.design_jeep_tactical_tagline, Template.DESIGN_FOREST, ThemeMode.DARK, wallpaper = null, carColor = Color(0xFFC9CED4), cardColor = Color(0xFF25372B), accent = Color(0xFFB5D477), cardOpacity = glass(0.6f), mapPalette = MapPalettes.INTERFACE),
+    Design("space_infinity", R.string.design_space_infinity, R.string.design_space_infinity_tagline, Template.DESIGN_ROUTE, ThemeMode.DARK, wallpaper = null, carColor = Color(0xFFC9CED4), cardColor = Color(0xFF121C39), accent = Color(0xFF7BE8FF), cardOpacity = glass(0.3f), mapPalette = MapPalettes.INTERFACE),
+    Design("solar_fusion", R.string.design_solar_fusion, R.string.design_solar_fusion_tagline, Template.DESIGN_SAND, ThemeMode.DARK, wallpaper = null, carColor = Color(0xFFC9CED4), cardColor = Color(0xFF382419), accent = Color(0xFFFF9F0A), cardOpacity = glass(0.55f), mapPalette = MapPalettes.INTERFACE),
+    Design("matrix_hud", R.string.design_matrix_hud, R.string.design_matrix_hud_tagline, Template.DESIGN_GRAPHITE, ThemeMode.DARK, wallpaper = null, carColor = Color(0xFFC9CED4), cardColor = Color(0xFF10291E), accent = Color(0xFF30D158), cardOpacity = glass(0.45f), mapPalette = MapPalettes.INTERFACE),
+    Design("quantum_glass", R.string.design_quantum_glass, R.string.design_quantum_glass_tagline, Template.DESIGN_NEON, ThemeMode.DARK, wallpaper = null, carColor = Color(0xFFC9CED4), cardColor = Color(0xFF252A42), accent = Color(0xFFB7A7FF), cardOpacity = glass(0.2f), mapPalette = MapPalettes.INTERFACE),
 )
 
 /**
