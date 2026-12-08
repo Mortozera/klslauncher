@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,6 +100,9 @@ internal fun CarSettings(d: Dependencies) {
     val tab = tabs(listOf(R.string.tab_my_car, R.string.tab_models, R.string.reminders), CAR_TABS)
     val entry = pkg?.let { p -> catalog?.firstOrNull { it.id == p.id } }
 
+    var garageOpen by rememberSaveable { mutableStateOf(false) }
+    if (tab == 0 && garageOpen) GarageDialog(prefs.carColor) { garageOpen = false }
+
     if (tab == 0) SettingsCard {
         Box(Modifier.fillMaxWidth().widthIn(max = 520.dp).aspectRatio(1.8f)) {
             if (pkg != null) {
@@ -113,6 +117,7 @@ internal fun CarSettings(d: Dependencies) {
         CarNameField(prefs, pkg?.name ?: stringResource(R.string.my_car))
         Label(stringResource(R.string.color), Typography.label, c.textMuted)
         CarColorPicker(prefs)
+        Button(stringResource(R.string.garage_title), { garageOpen = true })
         if (pkg != null) FinishPicker(prefs, cars, pkg, entry)
     }
     if (tab == 0 && pkg != null) {

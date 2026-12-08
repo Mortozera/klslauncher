@@ -892,4 +892,10 @@
     <string name="trip_reset_message">A distância, o tempo e a média voltam a zero.</string>
     <string name="trip_reset_question">Reiniciar a viagem?</string>
     <string name="wheel_phone">Abrir o telefone</string>
+    <string name="garage_title">KLS Garage 3D</string>
+    <string name="garage_drag">Arraste para girar o modelo de demonstração.</string>
+    <string name="garage_reset">Vista inicial</string>
+    <string name="garage_left">Girar à esquerda</string>
+    <string name="garage_right">Girar à direita</string>
+    <string name="garage_unavailable">Não foi possível iniciar a visualização 3D neste dispositivo.</string>
 </resources>

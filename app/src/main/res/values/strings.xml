@@ -946,4 +946,10 @@
     <string name="design_matrix_hud_tagline" translatable="false">KLS Future · Matrix HUD</string>
     <string name="design_quantum_glass" translatable="false">Quantum Glass</string>
     <string name="design_quantum_glass_tagline" translatable="false">KLS Future · Quantum Glass</string>
+    <string name="garage_title">KLS Garage 3D</string>
+    <string name="garage_drag">Arrastra para girar el modelo de demostración.</string>
+    <string name="garage_reset">Vista inicial</string>
+    <string name="garage_left">Girar a la izquierda</string>
+    <string name="garage_right">Girar a la derecha</string>
+    <string name="garage_unavailable">No se pudo iniciar la vista 3D en este dispositivo.</string>
 </resources>

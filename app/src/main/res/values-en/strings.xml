@@ -898,4 +898,10 @@
     <string name="design_black_gold_tagline">Black and gold, elegant instruments</string>
     <string name="design_adventure">Adventure</string>
     <string name="design_adventure_tagline">Green and graphite, adventure style</string>
+    <string name="garage_title">KLS Garage 3D</string>
+    <string name="garage_drag">Drag to rotate the demonstration model.</string>
+    <string name="garage_reset">Reset view</string>
+    <string name="garage_left">Rotate left</string>
+    <string name="garage_right">Rotate right</string>
+    <string name="garage_unavailable">The 3D view could not start on this device.</string>
 </resources>
