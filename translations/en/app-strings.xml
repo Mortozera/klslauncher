@@ -935,7 +935,7 @@
     <string name="garage_service_remaining">%1$s km remaining</string>
     <string name="garage_service_status">%1$s · %2$s</string>
     <string name="garage_service_new">Log service</string>
-    <string name="garage_service_help">Select what was replaced and enter the interval in kilometers.</string>
+    <string name="garage_service_help">Select what was replaced and enter an interval in kilometers, months, or both.</string>
     <string name="garage_service_interval">Interval until the next replacement (km)</string>
     <string name="garage_service_notes">Notes or additional parts</string>
     <string name="garage_service_save">Save service</string>
@@ -961,4 +961,28 @@
     <string name="obd_freeze_code">Fault code that stored the snapshot: %1$s</string>
     <string name="obd_freeze_copy">Copy data</string>
     <string name="obd_freeze_empty">No snapshot was received. The vehicle may have none stored or may not support this request.</string>
+    <string name="garage_tab_vehicle">Vehicle</string>
+    <string name="garage_service_date">Due date: %1$s</string>
+    <string name="garage_service_months">Time interval (months, optional)</string>
+    <string name="garage_fuel">Fuel</string>
+    <string name="garage_fuel_month">Spent this month: %1$s</string>
+    <string name="garage_fuel_efficiency">Last full-tank interval: %1$s km/L</string>
+    <string name="garage_fuel_need_full">Mark at least two full tanks to calculate fuel economy.</string>
+    <string name="garage_fuel_odometer">Vehicle odometer (km)</string>
+    <string name="garage_fuel_liters">Liters filled</string>
+    <string name="garage_fuel_price">Price per liter</string>
+    <string name="garage_fuel_older">Mileage cannot be lower than the last fill-up.</string>
+    <string name="garage_fuel_full">Full tank</string>
+    <string name="garage_fuel_save">Save fill-up</string>
+    <string name="garage_fuel_history">Fill-up history</string>
+    <string name="garage_fuel_entry">%1$s · %2$s km · %3$s L · total %4$s</string>
+    <string name="garage_backup">Garage backup</string>
+    <string name="garage_backup_help">Save service and fuel history to a file you can copy to a USB drive.</string>
+    <string name="garage_backup_export">Export backup</string>
+    <string name="garage_backup_restore">Restore backup</string>
+    <string name="garage_backup_confirm">Restore</string>
+    <string name="garage_backup_replace">This replaces your service and fuel history with the records from the file.</string>
+    <string name="garage_backup_saved">Backup saved.</string>
+    <string name="garage_backup_restored">History restored.</string>
+    <string name="garage_backup_error">Could not read or save the backup.</string>
 </resources>

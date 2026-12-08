@@ -931,7 +931,7 @@
     <string name="garage_service_remaining">Faltam %1$s km</string>
     <string name="garage_service_status">%1$s · %2$s</string>
     <string name="garage_service_new">Registrar revisão</string>
-    <string name="garage_service_help">Marque o que foi trocado e informe o intervalo recomendado em quilômetros.</string>
+    <string name="garage_service_help">Marque o que foi trocado e informe o intervalo em quilômetros, meses ou ambos.</string>
     <string name="garage_service_interval">Intervalo até a próxima troca (km)</string>
     <string name="garage_service_notes">Observações ou peças adicionais</string>
     <string name="garage_service_save">Salvar revisão</string>
@@ -957,4 +957,28 @@
     <string name="obd_freeze_code">Código que gerou a captura: %1$s</string>
     <string name="obd_freeze_copy">Copiar dados</string>
     <string name="obd_freeze_empty">Nenhuma captura foi recebida. O veículo pode não ter uma captura salva ou não aceitar essa leitura.</string>
+    <string name="garage_tab_vehicle">Veículo</string>
+    <string name="garage_service_date">Data limite: %1$s</string>
+    <string name="garage_service_months">Intervalo por data (meses, opcional)</string>
+    <string name="garage_fuel">Abastecimentos</string>
+    <string name="garage_fuel_month">Gasto no mês: %1$s</string>
+    <string name="garage_fuel_efficiency">Último intervalo de tanque cheio: %1$s km/L</string>
+    <string name="garage_fuel_need_full">Marque pelo menos dois abastecimentos completos para calcular o consumo.</string>
+    <string name="garage_fuel_odometer">Hodômetro do carro (km)</string>
+    <string name="garage_fuel_liters">Litros abastecidos</string>
+    <string name="garage_fuel_price">Preço por litro</string>
+    <string name="garage_fuel_older">A quilometragem não pode ser menor que a do último abastecimento.</string>
+    <string name="garage_fuel_full">Tanque cheio</string>
+    <string name="garage_fuel_save">Salvar abastecimento</string>
+    <string name="garage_fuel_history">Histórico de abastecimentos</string>
+    <string name="garage_fuel_entry">%1$s · %2$s km · %3$s L · total %4$s</string>
+    <string name="garage_backup">Backup da Garagem</string>
+    <string name="garage_backup_help">Salve o histórico de revisões e abastecimentos em um arquivo que pode ser copiado para um pendrive.</string>
+    <string name="garage_backup_export">Exportar backup</string>
+    <string name="garage_backup_restore">Restaurar backup</string>
+    <string name="garage_backup_confirm">Restaurar</string>
+    <string name="garage_backup_replace">Os históricos de revisões e abastecimentos serão substituídos pelos registros do arquivo.</string>
+    <string name="garage_backup_saved">Backup salvo.</string>
+    <string name="garage_backup_restored">Histórico restaurado.</string>
+    <string name="garage_backup_error">Não foi possível ler ou salvar o backup.</string>
 </resources>

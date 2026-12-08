@@ -985,7 +985,7 @@
     <string name="garage_service_remaining">Faltan %1$s km</string>
     <string name="garage_service_status">%1$s · %2$s</string>
     <string name="garage_service_new">Registrar mantenimiento</string>
-    <string name="garage_service_help">Marca lo cambiado e indica cada cuántos kilómetros debe repetirse.</string>
+    <string name="garage_service_help">Marca lo cambiado e indica un intervalo en kilómetros, meses o ambos.</string>
     <string name="garage_service_interval">Intervalo hasta el próximo cambio (km)</string>
     <string name="garage_service_notes">Notas o piezas adicionales</string>
     <string name="garage_service_save">Guardar mantenimiento</string>
@@ -1011,4 +1011,28 @@
     <string name="obd_freeze_code">Código que guardó la captura: %1$s</string>
     <string name="obd_freeze_copy">Copiar datos</string>
     <string name="obd_freeze_empty">No se recibió una captura. El vehículo puede no tener una guardada o no admitir esta lectura.</string>
+    <string name="garage_tab_vehicle">Vehículo</string>
+    <string name="garage_service_date">Fecha límite: %1$s</string>
+    <string name="garage_service_months">Intervalo por fecha (meses, opcional)</string>
+    <string name="garage_fuel">Combustible</string>
+    <string name="garage_fuel_month">Gasto del mes: %1$s</string>
+    <string name="garage_fuel_efficiency">Último intervalo de tanque lleno: %1$s km/L</string>
+    <string name="garage_fuel_need_full">Marca al menos dos llenados completos para calcular el consumo.</string>
+    <string name="garage_fuel_odometer">Odómetro del auto (km)</string>
+    <string name="garage_fuel_liters">Litros abastecidos</string>
+    <string name="garage_fuel_price">Precio por litro</string>
+    <string name="garage_fuel_older">El odómetro no puede ser menor que en el último abastecimiento.</string>
+    <string name="garage_fuel_full">Tanque lleno</string>
+    <string name="garage_fuel_save">Guardar abastecimiento</string>
+    <string name="garage_fuel_history">Historial de abastecimientos</string>
+    <string name="garage_fuel_entry">%1$s · %2$s km · %3$s L · total %4$s</string>
+    <string name="garage_backup">Copia de la cochera</string>
+    <string name="garage_backup_help">Guarda el historial de mantenimiento y combustible en un archivo que puedes copiar a una memoria USB.</string>
+    <string name="garage_backup_export">Exportar copia</string>
+    <string name="garage_backup_restore">Restaurar copia</string>
+    <string name="garage_backup_confirm">Restaurar</string>
+    <string name="garage_backup_replace">Se reemplazarán los historiales de mantenimiento y combustible con los registros del archivo.</string>
+    <string name="garage_backup_saved">Copia guardada.</string>
+    <string name="garage_backup_restored">Historial restaurado.</string>
+    <string name="garage_backup_error">No se pudo leer o guardar la copia.</string>
 </resources>
