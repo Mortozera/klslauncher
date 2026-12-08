@@ -27,10 +27,15 @@ internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
     var page by rememberSaveable { mutableStateOf(0) }
     SettingsCard("KLS Lab") {
         Button("Off-Road · GPS", { page = 0 }, primary = page == 0)
-        Button("Engine Monitor", { page = 1 }, primary = page == 1)
+        Button("Monitor do motor", { page = 1 }, primary = page == 1)
+        Button("Desempenho", { page = 2 }, primary = page == 2)
         Button("Vehicle Scanner", { d.obdModule = true; openWorkshopPage(WorkshopPage.SENSORS); open(SettingsSection.WORKSHOP) })
     }
-    if (page == 0) KlsOffRoad(d) else KlsEngineMonitor(d)
+    when (page) {
+        0 -> KlsOffRoad(d)
+        1 -> KlsEngineMonitor(d)
+        else -> KlsPerformance()
+    }
 }
 
 @Composable
