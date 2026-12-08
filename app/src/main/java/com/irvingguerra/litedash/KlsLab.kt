@@ -48,10 +48,10 @@ private fun KlsOffRoad(d: Dependencies) {
     SettingsCard("KLS Off-Road", "Rumo GPS exige movimento; altitude e posição dependem da precisão do GPS. Não é um instrumento de segurança.") {
         Label(if (valid) "GPS atualizado" else "GPS indisponível ou desatualizado", Typography.subtitle)
         Label("Rumo: " + (if (valid && fix?.hasBearing() == true) compassDirection(fix.bearing) else "—"), Typography.body)
-        Label("Altitude: " + (if (valid && fix?.hasAltitude() == true) String.format(Locale.getDefault(), "%.0f m", fix.altitude) else "—"), Typography.body)
+        Label("Altitude: " + (if (valid && fix?.hasAltitude() == true) String.format(currentLocale(), "%.0f m", fix.altitude) else "—"), Typography.body)
         Label("Latitude: " + (if (valid && fix != null) String.format(Locale.US, "%.5f", fix.latitude) else "—"), Typography.body)
         Label("Longitude: " + (if (valid && fix != null) String.format(Locale.US, "%.5f", fix.longitude) else "—"), Typography.body)
-        Label("Precisão: " + (if (valid && fix != null) String.format(Locale.getDefault(), "%.0f m", fix.accuracy) else "—"), Typography.body)
+        Label("Precisão: " + (if (valid && fix != null) String.format(currentLocale(), "%.0f m", fix.accuracy) else "—"), Typography.body)
     }
 }
 
