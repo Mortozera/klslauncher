@@ -894,4 +894,8 @@
     <string name="bar_size_small">Compact</string>
     <string name="bar_size_normal">Normal</string>
     <string name="bar_size_large">Large</string>
+    <string name="design_black_gold">Black Gold</string>
+    <string name="design_black_gold_tagline">Black and gold, elegant instruments</string>
+    <string name="design_adventure">Adventure</string>
+    <string name="design_adventure_tagline">Green and graphite, adventure style</string>
 </resources>

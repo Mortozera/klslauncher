@@ -922,4 +922,8 @@
     <string name="bar_size_small">Compacta</string>
     <string name="bar_size_normal">Normal</string>
     <string name="bar_size_large">Grande</string>
+    <string name="design_black_gold">Black Gold</string>
+    <string name="design_black_gold_tagline">Negro y oro, instrumentos elegantes</string>
+    <string name="design_adventure">Adventure</string>
+    <string name="design_adventure_tagline">Verde y grafito, estilo aventura</string>
 </resources>

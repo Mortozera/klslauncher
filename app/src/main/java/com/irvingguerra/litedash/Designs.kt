@@ -84,6 +84,16 @@ val DESIGNS = listOf(
         "emerald", R.string.design_emerald, R.string.design_emerald_tagline, Template.DESIGN_SAND, ThemeMode.DARK,
         wallpaper = "cristal-aurora", carColor = Color(0xFFDDE6E4), accent = Color(0xFF3DDBB4),
     ),
+    Design(
+        "black_gold", R.string.design_black_gold, R.string.design_black_gold_tagline, Template.DESIGN_COLUMN, ThemeMode.DARK,
+        wallpaper = null, carColor = Color(0xFF222222), cardColor = Color(0xFF29241A), accent = Color(0xFFE8BE65),
+        cardOpacity = glass(0.65f),
+    ),
+    Design(
+        "adventure", R.string.design_adventure, R.string.design_adventure_tagline, Template.DESIGN_FOREST, ThemeMode.DARK,
+        wallpaper = null, carColor = Color(0xFFE8E8E8), cardColor = Color(0xFF25372B), accent = Color(0xFFB5D477),
+        cardOpacity = glass(0.55f),
+    ),
 )
 
 /**

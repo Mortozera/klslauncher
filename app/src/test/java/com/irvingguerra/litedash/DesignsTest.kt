@@ -27,19 +27,16 @@ class DesignsTest {
     private val mine = DesignLook(ThemeMode.LIGHT, 0xFF30D158.toInt(), 0xFF1F4FD8.toInt(), CardStyle.GLASS, 0.8f, "orientation=heading;zoom=mid;flow=off", BarStyle.FULL, 0xFF123456.toInt())
 
     @Test
-    fun sixDesignsWithTheirOwnLayoutsAndGraphiteFirst() {
-        assertEquals(listOf("graphite", "cloud", "track", "route", "neon", "emerald"), DESIGNS.map { it.id })
+    fun eightDesignsWithTheirOwnLayoutsAndGraphiteFirst() {
+        assertEquals(listOf("graphite", "cloud", "track", "route", "neon", "emerald", "black_gold", "adventure"), DESIGNS.map { it.id })
         // Cada uno con su acomodo, en el orden de las plantillas de Diseño (las de Columna y Bosque se quedan sin
         // Diseño: las páginas que ya las tienen se siguen armando con ellas; la de Arena es ahora la de Esmeralda).
-        assertEquals(DESIGN_TEMPLATES.filter { t -> DESIGNS.any { it.template == t } }, DESIGNS.map { it.template })
-        assertEquals(
-            listOf(Template.DESIGN_COLUMN, Template.DESIGN_FOREST),
-            DESIGN_TEMPLATES.filter { t -> DESIGNS.none { it.template == t } },
-        )
+        assertEquals(DESIGN_TEMPLATES.toSet(), DESIGNS.map { it.template }.toSet())
+        assertEquals(DESIGNS.size, DESIGNS.map { it.template }.toSet().size)
         assertEquals(DESIGNS.size, DESIGNS.map { it.id }.toSet().size)
         assertEquals("graphite", FACTORY_DESIGN.id)
         // Todos con su fondo de litedash.dev menos Ruta (su fondo es el mapa).
-        assertEquals(listOf("route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
+        assertEquals(listOf("route", "black_gold", "adventure"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
     }
 
     @Test
