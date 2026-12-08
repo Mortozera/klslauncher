@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [version.properties]
+    paths: [version.properties, '.github/workflows/release.yml']
 
 permissions:
   contents: write
@@ -52,7 +52,7 @@ jobs:
           LITEDASH_STORE_PASSWORD: ${{ secrets.LITEDASH_STORE_PASSWORD }}
           LITEDASH_KEY_ALIAS: ${{ secrets.LITEDASH_KEY_ALIAS }}
           LITEDASH_KEY_PASSWORD: ${{ secrets.LITEDASH_KEY_PASSWORD }}
-        run: ./gradlew assembleGithubRelease :app:lintGithubRelease :app:testGithubReleaseUnitTest --console=plain
+        run: ./gradlew assembleGithubRelease :app:lintGithubRelease test --console=plain
 
       - name: Armar archivos y notas
         run: |
