@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generado por brand/fuentes/construir.py: no editar a mano. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="10.837" android:translateY="11.174"
-        android:scaleX="0.3372" android:scaleY="0.3372">
-        <path android:fillColor="#F4F6F8" android:pathData="M 60 109 H 100 A 18 18 0 0 1 118 127 V 127 A 18 18 0 0 1 100 145 H 60 A 18 18 0 0 1 42 127 V 127 A 18 18 0 0 1 60 109 Z M 132 127 A 17 17 0 1 1 166 127 A 17 17 0 1 1 132 127 Z" />
-        <path android:fillColor="#FFB224" android:pathData="M 180 127 A 17 17 0 1 1 214 127 A 17 17 0 1 1 180 127 Z" />
-    </group>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFE8BE65" android:pathData="M24,43 H29 V53 L39,43 H46 L34,56 L47,68 H39 L29,58 V68 H24 Z M49,43 H54 V63 H65 V68 H49 Z M69,43 H84 V48 H74 V53 H84 V68 H69 V63 H79 V58 H69 Z" />
+    <path android:strokeColor="#FFE8BE65" android:strokeWidth="2" android:fillColor="#00000000" android:pathData="M27,38 Q54,20 81,38 M30,73 H78" />
 </vector>
