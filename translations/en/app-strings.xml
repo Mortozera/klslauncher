@@ -923,4 +923,14 @@
     <string name="garage_camera_showroom">Showroom view</string>
     <string name="garage_camera_low">Low view</string>
     <string name="garage_camera_top">Overhead view</string>
+    <string name="voice_commands">Voice commands</string>
+    <string name="voice_listen">Say a command</string>
+    <string name="voice_destination">Where do you want to go?</string>
+    <string name="voice_examples">Volume up · Next track · Open navigation · Navigate to an address</string>
+    <string name="voice_unknown">I didn’t recognize that command. Try speaking again or type it.</string>
+    <string name="voice_unavailable">Speech recognition is unavailable. You can type the command.</string>
+    <string name="voice_mic">Listen</string>
+    <string name="voice_send">Send</string>
+    <string name="voice_system">Android assistant</string>
+    <string name="voice_address_missing">Save the address in navigation settings.</string>
 </resources>

@@ -919,4 +919,14 @@
     <string name="garage_camera_showroom">Vista de exposição</string>
     <string name="garage_camera_low">Vista baixa</string>
     <string name="garage_camera_top">Vista superior</string>
+    <string name="voice_commands">Comandos de voz</string>
+    <string name="voice_listen">Diga um comando</string>
+    <string name="voice_destination">Para onde você quer ir?</string>
+    <string name="voice_examples">Aumentar volume · Próxima faixa · Abrir navegação · Navegar para um endereço</string>
+    <string name="voice_unknown">Não entendi o comando. Você pode falar de novo ou digitar.</string>
+    <string name="voice_unavailable">O reconhecimento de voz está indisponível. Você pode digitar o comando.</string>
+    <string name="voice_mic">Ouvir</string>
+    <string name="voice_send">Enviar</string>
+    <string name="voice_system">Assistente do Android</string>
+    <string name="voice_address_missing">Salve o endereço nas configurações de navegação.</string>
 </resources>

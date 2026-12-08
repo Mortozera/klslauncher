@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
+import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,7 +21,7 @@ import com.irvingguerra.litedash.core.ui.SwitchRow
 import com.irvingguerra.litedash.core.ui.Typography
 import java.util.Locale
 
-private class OfflineSpeech(context: Context, private val onReady: (List<Voice>) -> Unit) {
+internal class OfflineSpeech(context: Context, private val onReady: (List<Voice>) -> Unit) {
     private val handler = Handler(Looper.getMainLooper())
     private var engine: TextToSpeech? = null
 
@@ -50,6 +51,17 @@ private class OfflineSpeech(context: Context, private val onReady: (List<Voice>)
         }.getOrDefault(false)
     }
 
+    fun ask(voice: Voice, text: String, finished: () -> Unit): Boolean {
+        val tts = engine ?: return false
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) = Unit
+            override fun onDone(utteranceId: String?) { handler.post(finished) }
+            @Deprecated("Required by UtteranceProgressListener")
+            override fun onError(utteranceId: String?) { handler.post(finished) }
+        })
+        return say(voice, text)
+    }
+
     fun close() {
         val tts = engine
         engine = null
@@ -61,7 +73,7 @@ private object GreetingSession {
     var played = false
 }
 
-private fun List<Voice>.forLanguage(locale: Locale): List<Voice> =
+internal fun List<Voice>.forLanguage(locale: Locale): List<Voice> =
     filter { it.locale.language == locale.language }
         .sortedWith(compareByDescending<Voice> { it.locale == locale }.thenByDescending { it.quality }.thenBy { it.name })
 

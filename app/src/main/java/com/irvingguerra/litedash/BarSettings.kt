@@ -86,7 +86,6 @@ private fun BarSettings(d: Dependencies, apps: List<App>, inTab: Boolean, sectio
     val c = LocalColors.current
     val prefs = d.prefs
     // La voz solo se ofrece si la pantalla trae asistente.
-    val hasVoice = rememberVoiceIntent() != null
     // Las dos barras que se ocultan, juntas: la de apps (LiteDash) y la de Android (la de arriba).
     section(null) {
         SwitchRow(stringResource(R.string.bar_hide), prefs.barHidden, { prefs.barHidden = it }, stringResource(R.string.bar_hide_help))
@@ -97,9 +96,9 @@ private fun BarSettings(d: Dependencies, apps: List<App>, inTab: Boolean, sectio
     // Ajustes ya va siempre.
     // Lo elegido en la vista previa: también lo recién agregado, para que quede a la vista y se mueva de una vez.
     var selected by remember { mutableStateOf<BarItem?>(null) }
-    val missing = BarItem.entries.filter { it != BarItem.SETTINGS && !it.isSplit && it !in prefs.barItems && (it != BarItem.VOICE || hasVoice) }
+    val missing = BarItem.entries.filter { it != BarItem.SETTINGS && !it.isSplit && it !in prefs.barItems }
     section(stringResource(R.string.bar_buttons)) {
-        BarArrange(d, apps, hasVoice, selected) { selected = it }
+        BarArrange(d, apps, selected) { selected = it }
         Label(stringResource(R.string.bar_edit_help), Typography.body, c.textMuted)
         if (missing.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // Se agrega antes de Ajustes (Android Auto / CarPlay, junto a Bluetooth como al ponerlo solo) y queda elegido:
@@ -147,10 +146,10 @@ private fun BarSettings(d: Dependencies, apps: List<App>, inTab: Boolean, sectio
  * arriba salen las flechas y «Quitar». Nada de dejar presionado: en muchas pantallas de auto no responde bien.
  */
 @Composable
-private fun BarArrange(d: Dependencies, apps: List<App>, hasVoice: Boolean, selected: BarItem?, onSelect: (BarItem?) -> Unit) {
+private fun BarArrange(d: Dependencies, apps: List<App>, selected: BarItem?, onSelect: (BarItem?) -> Unit) {
     val c = LocalColors.current
     val prefs = d.prefs
-    val shown = prefs.barItems.filter { it != BarItem.VOICE || hasVoice }
+    val shown = prefs.barItems
     val movable = shown.filter { it != BarItem.SETTINGS }
     val chosen = selected?.takeIf { it in movable }
     // Lo recorre un lugar; lo que no se ve aquí (la voz sin asistente) conserva el suyo ([reorderBar]).

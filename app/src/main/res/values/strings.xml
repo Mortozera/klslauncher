@@ -973,4 +973,14 @@
     <string name="garage_camera_showroom">Vista de sala</string>
     <string name="garage_camera_low">Vista baja</string>
     <string name="garage_camera_top">Vista superior</string>
+    <string name="voice_commands">Comandos de voz</string>
+    <string name="voice_listen">Di un comando</string>
+    <string name="voice_destination">¿A dónde quieres ir?</string>
+    <string name="voice_examples">Subir volumen · Siguiente canción · Abrir navegación · Navegar a una dirección</string>
+    <string name="voice_unknown">No entendí el comando. Puedes volver a hablar o escribirlo.</string>
+    <string name="voice_unavailable">El reconocimiento de voz no está disponible. Puedes escribir el comando.</string>
+    <string name="voice_mic">Escuchar</string>
+    <string name="voice_send">Enviar</string>
+    <string name="voice_system">Asistente de Android</string>
+    <string name="voice_address_missing">Guarda la dirección en los ajustes de navegación.</string>
 </resources>

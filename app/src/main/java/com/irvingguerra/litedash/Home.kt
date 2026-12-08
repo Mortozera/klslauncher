@@ -2,6 +2,8 @@ package com.irvingguerra.litedash
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -472,11 +474,6 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     val context = LocalContext.current
     val apps = rememberApps(d.apps).orEmpty()
     val currentApps by rememberUpdatedState(apps)
-    // Voz: el asistente que tenga la pantalla (volante y barra); null si no hay ninguno (sin botón).
-    val voice = rememberVoiceIntent()
-    val onVoice: (() -> Unit)? = remember(voice) {
-        voice?.let { intent -> { runCatching { context.startActivity(intent) }; Unit } }
-    }
     val car = d.cars.pkg(d.prefs.carModel)
     // Recién cambiado el idioma, de vuelta en Ajustes, donde se eligió.
     // En la bienvenida (se cambió el idioma desde ahí) no se abre Ajustes debajo.
@@ -705,6 +702,48 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             },
         )
     }
+    val onVoice = rememberVoiceControl(d.prefs) { command ->
+        fun navigate(address: String?) {
+            if (address.isNullOrBlank()) {
+                Toast.makeText(context, context.getString(R.string.voice_address_missing), Toast.LENGTH_SHORT).show()
+                return
+            }
+            val app = externalMapApp(d, currentApps)
+            if (app != null) navigateTo(context, app, address)
+            else {
+                panel = null
+                carLayer.open = false
+                tiresLayer.open = false
+                editing = false
+                PlaceRequests.fromAddress(address)
+            }
+        }
+
+        fun activeAudio() =
+            if (d.music.radio.playingNow() && !d.music.music.playingNow()) d.music.radio else d.music.music
+
+        when (command.action) {
+            VoiceAction.LOUDER -> SystemVolume.adjust(context, AudioManager.ADJUST_RAISE, ui = true)
+            VoiceAction.QUIETER -> SystemVolume.adjust(context, AudioManager.ADJUST_LOWER, ui = true)
+            VoiceAction.MUTE -> SystemVolume.adjust(context, AudioManager.ADJUST_TOGGLE_MUTE, ui = true)
+            VoiceAction.NEXT -> activeAudio().next()
+            VoiceAction.PREVIOUS -> activeAudio().previous()
+            VoiceAction.PLAY -> activeAudio().let { if (!it.playingNow()) it.toggle(shownPlaying = false) }
+            VoiceAction.PAUSE -> activeAudio().let { if (it.playingNow()) it.toggle(shownPlaying = true) }
+            VoiceAction.TOGGLE_PLAY -> activeAudio().toggle()
+            VoiceAction.MUSIC -> openMedia(MediaTab.MUSIC)
+            VoiceAction.RADIO -> openMedia(MediaTab.RADIO)
+            VoiceAction.MAP -> openMapShortcut()
+            VoiceAction.SETTINGS -> panel = Panel.Settings
+            VoiceAction.APPS -> panel = Panel.Drawer
+            VoiceAction.HOME -> backToDashboard()
+            VoiceAction.NAVIGATE -> navigate(command.destination)
+            VoiceAction.HOME_ADDRESS -> navigate(d.prefs.homeAddress)
+            VoiceAction.WORK_ADDRESS -> navigate(d.prefs.workAddress)
+            VoiceAction.CANCEL -> Unit
+        }
+    }
+
     // Se crea una vez (como [actions]): sus funciones leen el estado al llamarse y la barra no se vuelve a armar
     // cada vez que cambia algo del inicio.
     val barActions = remember {
@@ -742,7 +781,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                 WheelAction.PROJECTION -> openProjection()
                 WheelAction.PHONE -> openPhone(context, d, currentApps)
                 WheelAction.MUSIC -> openMedia(null)
-                WheelAction.VOICE -> onVoice?.invoke()
+                WheelAction.VOICE -> onVoice()
                 WheelAction.HOME -> backToDashboard()
                 else -> Unit
             }
