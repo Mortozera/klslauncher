@@ -22,13 +22,22 @@ internal fun KlsPerformance() {
     var active by remember { mutableStateOf(false) }
     var ram by remember { mutableStateOf("—") }
     var storage by remember { mutableStateOf("—") }
+    var cpu by remember { mutableStateOf("—") }
     var process by remember { mutableStateOf("—") }
     LifecycleResumeEffect(Unit) {
         active = true
         onPauseOrDispose { active = false }
     }
     LaunchedEffect(active) {
+        var lastCpu = android.os.Process.getElapsedCpuTime()
+        var lastTime = android.os.SystemClock.elapsedRealtime()
         if (active) while (true) {
+            val cpuNow = android.os.Process.getElapsedCpuTime()
+            val timeNow = android.os.SystemClock.elapsedRealtime()
+            val elapsed = timeNow - lastTime
+            if (elapsed >= 1000) cpu = "${((cpuNow - lastCpu) * 100.0 / elapsed / Runtime.getRuntime().availableProcessors()).toInt().coerceIn(0, 100)}% da capacidade lógica"
+            lastCpu = cpuNow
+            lastTime = timeNow
             val info = ActivityManager.MemoryInfo()
             manager.getMemoryInfo(info)
             ram = "${info.availMem / 1048576} MB livres / ${info.totalMem / 1048576} MB · ${usedPercent(info.totalMem, info.availMem) ?: "—"}% em uso"
@@ -40,6 +49,7 @@ internal fun KlsPerformance() {
         }
     }
     SettingsCard("KLS Performance", "Leituras locais atualizadas a cada 3 segundos enquanto esta tela estiver ativa.") {
+        Label("CPU do launcher: $cpu", Typography.body)
         Label("RAM: $ram", Typography.body)
         Label("Armazenamento: $storage", Typography.body)
         Label("Memória do launcher: $process", Typography.body)
