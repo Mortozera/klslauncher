@@ -29,12 +29,14 @@ internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
         Button("Off-Road · GPS", { page = 0 }, primary = page == 0)
         Button("Monitor do motor", { page = 1 }, primary = page == 1)
         Button("Desempenho", { page = 2 }, primary = page == 2)
+        Button("Estacionamento", { page = 3 }, primary = page == 3)
         Button("Vehicle Scanner", { d.obdModule = true; openWorkshopPage(WorkshopPage.SENSORS); open(SettingsSection.WORKSHOP) })
     }
     when (page) {
         0 -> KlsOffRoad(d)
         1 -> KlsEngineMonitor(d)
-        else -> KlsPerformance()
+        2 -> KlsPerformance()
+        else -> KlsParking(d)
     }
 }
 
