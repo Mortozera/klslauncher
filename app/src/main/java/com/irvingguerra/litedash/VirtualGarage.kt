@@ -58,7 +58,7 @@ internal fun VirtualGarage(d: Dependencies, open: (SettingsSection) -> Unit) {
         2 -> { GarageFuel(history); return }
         3 -> { GarageBackup(history, trip); return }
         0 -> {
-
+            GarageShowroom(d) { open(SettingsSection.CAR) }
 
             SettingsCard {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
