@@ -34,8 +34,6 @@ internal object PrefKeys {
     const val RESUME_USB_AT_START = "resume_usb_at_start"
     const val OFFLINE_GREETING = "offline_greeting"
     const val OFFLINE_VOICE = "offline_voice"
-    const val GARAGE_DESIGN = "garage_design"
-    const val GARAGE_CAMERA = "garage_camera"
     const val CAR_NAME = "car_name"
     const val CAR_COLOR = "car_color_argb"
     const val CAR_FINISH = "car_finish"
@@ -542,8 +540,6 @@ class Preferences(context: Context) {
     var resumeUsbAtStart by bool(PrefKeys.RESUME_USB_AT_START, false)
     var offlineGreeting by bool(PrefKeys.OFFLINE_GREETING, false)
     var offlineVoice by string(PrefKeys.OFFLINE_VOICE)
-    var garageDesign by string(PrefKeys.GARAGE_DESIGN)
-    var garageCamera by int(PrefKeys.GARAGE_CAMERA, 0)
 
     /** "" (sistema), "es", "en" o un idioma bajado ("tr", [LanguagePacks]). Cambiarlo reabre la actividad: se escribe al instante (commit). */
     var language by Stored(p.getString(PrefKeys.LANGUAGE, "") ?: "") {

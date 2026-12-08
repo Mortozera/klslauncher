@@ -946,12 +946,6 @@
     <string name="design_matrix_hud_tagline" translatable="false">KLS Future · Matrix HUD</string>
     <string name="design_quantum_glass" translatable="false">Quantum Glass</string>
     <string name="design_quantum_glass_tagline" translatable="false">KLS Future · Quantum Glass</string>
-    <string name="garage_title">KLS Garage 3D</string>
-    <string name="garage_drag">Arrastra para girar el modelo de demostración.</string>
-    <string name="garage_reset">Vista inicial</string>
-    <string name="garage_left">Girar a la izquierda</string>
-    <string name="garage_right">Girar a la derecha</string>
-    <string name="garage_unavailable">No se pudo iniciar la vista 3D en este dispositivo.</string>
     <string name="offline_voice_title">KLS Voice sin conexión</string>
     <string name="offline_voice_help">Usa una voz instalada en Android para hablar sin conexión.</string>
     <string name="offline_voice_auto">Saludar al abrir KLSLauncher</string>
@@ -970,9 +964,6 @@
     <string name="kls_automations">Automatizaciones</string>
     <string name="kls_resume_usb">Reanudar música local al abrir</string>
     <string name="kls_resume_usb_help">Reanuda la última canción una vez si Archivos es la fuente seleccionada y la canción está disponible.</string>
-    <string name="garage_camera_showroom">Vista de sala</string>
-    <string name="garage_camera_low">Vista baja</string>
-    <string name="garage_camera_top">Vista superior</string>
     <string name="voice_commands">Comandos de voz</string>
     <string name="voice_listen">Di un comando</string>
     <string name="voice_destination">¿A dónde quieres ir?</string>

@@ -892,12 +892,6 @@
     <string name="trip_reset_message">A distância, o tempo e a média voltam a zero.</string>
     <string name="trip_reset_question">Reiniciar a viagem?</string>
     <string name="wheel_phone">Abrir o telefone</string>
-    <string name="garage_title">KLS Garage 3D</string>
-    <string name="garage_drag">Arraste para girar o modelo de demonstração.</string>
-    <string name="garage_reset">Vista inicial</string>
-    <string name="garage_left">Girar à esquerda</string>
-    <string name="garage_right">Girar à direita</string>
-    <string name="garage_unavailable">Não foi possível iniciar a visualização 3D neste dispositivo.</string>
     <string name="offline_voice_title">KLS Voice offline</string>
     <string name="offline_voice_help">Use uma voz instalada no Android para falar sem internet.</string>
     <string name="offline_voice_auto">Saudar ao abrir o KLSLauncher</string>
@@ -916,9 +910,6 @@
     <string name="kls_automations">Automações</string>
     <string name="kls_resume_usb">Retomar música local ao abrir</string>
     <string name="kls_resume_usb_help">Retoma a última faixa uma vez quando Arquivos é a fonte selecionada e a faixa está disponível.</string>
-    <string name="garage_camera_showroom">Vista de exposição</string>
-    <string name="garage_camera_low">Vista baixa</string>
-    <string name="garage_camera_top">Vista superior</string>
     <string name="voice_commands">Comandos de voz</string>
     <string name="voice_listen">Diga um comando</string>
     <string name="voice_destination">Para onde você quer ir?</string>

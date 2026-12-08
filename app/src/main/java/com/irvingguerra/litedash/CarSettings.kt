@@ -30,7 +30,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +72,7 @@ internal fun openCarModels() = selectTab(CAR_TABS, 1)
  * repositorio: siguen aunque se cierre Ajustes.
  */
 @Composable
-internal fun CarSettings(d: Dependencies, onDesigns: () -> Unit, openSection: (SettingsSection) -> Unit) {
+internal fun CarSettings(d: Dependencies) {
     val prefs = d.prefs
     val cars = d.cars
     val c = LocalColors.current
@@ -100,23 +99,6 @@ internal fun CarSettings(d: Dependencies, onDesigns: () -> Unit, openSection: (S
     val tab = tabs(listOf(R.string.tab_my_car, R.string.tab_models, R.string.reminders), CAR_TABS)
     val entry = pkg?.let { p -> catalog?.firstOrNull { it.id == p.id } }
 
-    var garageOpen by rememberSaveable { mutableStateOf(false) }
-    if (tab == 0 && garageOpen) {
-        GarageDialog(
-            d = d,
-            paint = prefs.carColor,
-            activeDesign = prefs.design,
-            onBack = { garageOpen = false },
-            onDesigns = { garageOpen = false; onDesigns() },
-            onWorkshop = if (d.obdModule) {
-                { garageOpen = false; openSection(SettingsSection.WORKSHOP) }
-            } else null,
-            onTires = if (d.hasTpmsSource) {
-                { garageOpen = false; openSection(SettingsSection.TIRES) }
-            } else null,
-        )
-    }
-
     if (tab == 0) SettingsCard {
         Box(Modifier.fillMaxWidth().widthIn(max = 520.dp).aspectRatio(1.8f)) {
             if (pkg != null) {
@@ -131,7 +113,6 @@ internal fun CarSettings(d: Dependencies, onDesigns: () -> Unit, openSection: (S
         CarNameField(prefs, pkg?.name ?: stringResource(R.string.my_car))
         Label(stringResource(R.string.color), Typography.label, c.textMuted)
         CarColorPicker(prefs)
-        Button(stringResource(R.string.garage_title), { garageOpen = true })
         if (pkg != null) FinishPicker(prefs, cars, pkg, entry)
     }
     if (tab == 0 && pkg != null) {

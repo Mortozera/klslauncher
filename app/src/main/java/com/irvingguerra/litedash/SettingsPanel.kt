@@ -130,7 +130,7 @@ fun SettingsPanel(
                     }
                     when (section) {
                         SettingsSection.APPEARANCE -> Appearance(d, revision, onEdit, onTemplates, onDesigns, onAddTile)
-                        SettingsSection.CAR -> CarSettings(d, onDesigns) { section = it }
+                        SettingsSection.CAR -> CarSettings(d)
                         SettingsSection.APPS -> AppsSettings(d, requestMap = {
                             openMapRequest()
                             section = SettingsSection.SYSTEM

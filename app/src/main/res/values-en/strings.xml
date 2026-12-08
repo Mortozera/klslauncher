@@ -898,12 +898,6 @@
     <string name="design_black_gold_tagline">Black and gold, elegant instruments</string>
     <string name="design_adventure">Adventure</string>
     <string name="design_adventure_tagline">Green and graphite, adventure style</string>
-    <string name="garage_title">KLS Garage 3D</string>
-    <string name="garage_drag">Drag to rotate the demonstration model.</string>
-    <string name="garage_reset">Reset view</string>
-    <string name="garage_left">Rotate left</string>
-    <string name="garage_right">Rotate right</string>
-    <string name="garage_unavailable">The 3D view could not start on this device.</string>
     <string name="offline_voice_title">KLS Voice offline</string>
     <string name="offline_voice_help">Speak offline using a voice installed on Android.</string>
     <string name="offline_voice_auto">Greet when KLSLauncher opens</string>
@@ -922,9 +916,6 @@
     <string name="kls_automations">Automations</string>
     <string name="kls_resume_usb">Resume local music on startup</string>
     <string name="kls_resume_usb_help">Resumes the last track once if Files is the selected source and the track is available.</string>
-    <string name="garage_camera_showroom">Showroom view</string>
-    <string name="garage_camera_low">Low view</string>
-    <string name="garage_camera_top">Overhead view</string>
     <string name="voice_commands">Voice commands</string>
     <string name="voice_listen">Say a command</string>
     <string name="voice_destination">Where do you want to go?</string>
