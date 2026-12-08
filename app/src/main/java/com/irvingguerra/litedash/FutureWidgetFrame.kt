@@ -20,8 +20,8 @@ import com.irvingguerra.litedash.core.ui.LocalColors
 
 /** Lightweight decorative trim, without intercepting playback or widget gestures. */
 @Composable
-internal fun FutureWidgetFrame(design: String, clock: Boolean, content: @Composable () -> Unit) {
-    val index = futureGaugeIds.indexOf(design)
+internal fun FutureWidgetFrame(design: String?, clock: Boolean, content: @Composable () -> Unit) {
+    val index = futureGaugeIds.indexOf(design.orEmpty())
     if (index < 0) {
         content()
         return

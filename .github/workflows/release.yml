@@ -6,6 +6,9 @@ name: Lanzamiento
 # litedash.apk, SHA256SUMS.txt y la sección del CHANGELOG. Se puede correr a mano si hace falta.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [version.properties]
 
 permissions:
   contents: write
@@ -49,7 +52,7 @@ jobs:
           LITEDASH_STORE_PASSWORD: ${{ secrets.LITEDASH_STORE_PASSWORD }}
           LITEDASH_KEY_ALIAS: ${{ secrets.LITEDASH_KEY_ALIAS }}
           LITEDASH_KEY_PASSWORD: ${{ secrets.LITEDASH_KEY_PASSWORD }}
-        run: ./gradlew assembleGithubRelease --console=plain
+        run: ./gradlew assembleGithubRelease :app:lintGithubRelease :app:testGithubReleaseUnitTest --console=plain
 
       - name: Armar archivos y notas
         run: |
