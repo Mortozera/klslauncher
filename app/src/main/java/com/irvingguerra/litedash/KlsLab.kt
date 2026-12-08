@@ -32,6 +32,8 @@ internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
         Button("Estacionamento", { page = 3 }, primary = page == 3)
         Button("Inclinômetro", { page = 4 }, primary = page == 4)
         Button("Central de controle", { page = 5 }, primary = page == 5)
+        Button("Perfis de motoristas", { page = 6 }, primary = page == 6)
+        Button("Perfis de volume", { page = 7 }, primary = page == 7)
         Button("Diagnóstico veicular", { d.obdModule = true; openWorkshopPage(WorkshopPage.SENSORS); open(SettingsSection.WORKSHOP) })
     }
     when (page) {
@@ -40,7 +42,9 @@ internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
         2 -> KlsPerformance()
         3 -> KlsParking(d)
         4 -> KlsInclination()
-        else -> KlsQuickPanel()
+        5 -> KlsQuickPanel()
+        6 -> KlsDriverProfiles(d)
+        else -> KlsAudioPresets()
     }
 }
 
