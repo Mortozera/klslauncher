@@ -702,10 +702,11 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             },
         )
     }
+    val missingVoiceAddress = stringResource(R.string.voice_address_missing)
     val onVoice = rememberVoiceControl(d.prefs) { command ->
         fun navigate(address: String?) {
             if (address.isNullOrBlank()) {
-                Toast.makeText(context, context.getString(R.string.voice_address_missing), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, missingVoiceAddress, Toast.LENGTH_SHORT).show()
                 return
             }
             val app = externalMapApp(d, currentApps)
