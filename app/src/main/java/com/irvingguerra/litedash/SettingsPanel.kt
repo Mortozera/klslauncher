@@ -49,7 +49,7 @@ import com.irvingguerra.litedash.core.ui.blockTouches
 
 /** Secciones de Ajustes en el orden del menú: cada cosa vive en un solo lugar. */
 enum class SettingsSection(val title: Int) {
-    CAR(R.string.your_car), APPEARANCE(R.string.appearance), APPS(R.string.apps_section), WORKSHOP(R.string.workshop),
+    CAR(R.string.your_car), GARAGE(R.string.virtual_garage), APPEARANCE(R.string.appearance), APPS(R.string.apps_section), WORKSHOP(R.string.workshop),
     TIRES(R.string.tires), WHEEL(R.string.wheel), MODULES(R.string.modules), PHONE(R.string.phone_section), SYSTEM(R.string.about_help),
 }
 
@@ -65,7 +65,7 @@ private fun SettingsSection.shown(d: Dependencies, current: SettingsSection) = t
 
 private fun SettingsSection.icon() = when (this) {
     SettingsSection.APPEARANCE -> Icons.dashboard
-    SettingsSection.CAR -> Icons.car
+    SettingsSection.CAR, SettingsSection.GARAGE -> Icons.car
     SettingsSection.APPS -> Icons.apps
     SettingsSection.WHEEL -> Icons.wheel
     SettingsSection.WORKSHOP -> Icons.engine
@@ -131,6 +131,7 @@ fun SettingsPanel(
                     when (section) {
                         SettingsSection.APPEARANCE -> Appearance(d, revision, onEdit, onTemplates, onDesigns, onAddTile)
                         SettingsSection.CAR -> CarSettings(d)
+                        SettingsSection.GARAGE -> VirtualGarage(d) { section = it }
                         SettingsSection.APPS -> AppsSettings(d, requestMap = {
                             openMapRequest()
                             section = SettingsSection.SYSTEM

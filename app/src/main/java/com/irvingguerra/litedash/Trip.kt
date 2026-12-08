@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.location.LocationListenerCompat
+import androidx.core.content.edit
 import kotlin.concurrent.thread
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -117,6 +118,46 @@ internal fun LocationManager.newestLastKnown(providers: List<String>): Location?
  * sin antena GPS) usa la red: mueve el punto del mapa, pero no da velocidad ni rumbo ni suma al viaje.
  */
 class TripRepository(private val context: Context, private val bus: VehicleBus) {
+    private val mileagePrefs = context.getSharedPreferences("garage_mileage", Context.MODE_PRIVATE)
+    var tracksServiceMileage by mutableStateOf(mileagePrefs.getBoolean("enabled", false))
+        private set
+    internal var serviceMeters by mutableStateOf(mileagePrefs.getLong("meters", 0L).toDouble())
+        private set
+    private var persistedServiceMeters = serviceMeters.toLong()
+    private var lastServiceFix: Location? = null
+
+    internal fun setServiceTracking(enabled: Boolean) {
+        if (tracksServiceMileage == enabled) return
+        tracksServiceMileage = enabled
+        lastServiceFix = null
+        flushServiceMileage()
+        mileagePrefs.edit { putBoolean("enabled", enabled) }
+    }
+
+    internal fun flushServiceMileage() {
+        val meters = serviceMeters.toLong()
+        if (meters == persistedServiceMeters) return
+        mileagePrefs.edit { putLong("meters", meters) }
+        persistedServiceMeters = meters
+    }
+
+    private fun recordServiceMileage(fix: Location) {
+        if (!tracksServiceMileage) return
+        if (!fix.hasAccuracy() || fix.accuracy > 30f || (speedKmh ?: 0f) <= 3f) {
+            lastServiceFix = null
+            return
+        }
+        val previous = lastServiceFix
+        lastServiceFix = fix
+        if (previous == null) return
+        val seconds = (fix.elapsedRealtimeNanos - previous.elapsedRealtimeNanos) / 1_000_000_000.0
+        val meters = previous.distanceTo(fix)
+        if (seconds > 0 && seconds <= 10 && meters.isFinite() && meters / seconds <= 85) {
+            serviceMeters += meters
+            if (serviceMeters - persistedServiceMeters >= 100) flushServiceMileage()
+        }
+    }
+
     /** km/h del GPS; null = sin señal todavía. Las piezas leen la velocidad del bus (el OBD gana). */
     private var speedKmh: Float? = null
     var bearing by mutableStateOf<Float?>(null)
@@ -248,6 +289,8 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
             registered = emptyList()
         }
         speedKmh = null
+        lastServiceFix = null
+        flushServiceMileage()
         releasedAt = SystemClock.elapsedRealtime()
         // Al volver (quizá horas después y en otro lugar), el rumbo no se calcula desde el punto de antes.
         courseFrom = null
@@ -299,6 +342,7 @@ class TripRepository(private val context: Context, private val bus: VehicleBus) 
         speedKmh = if (l.hasSpeed()) l.speed * 3.6f else null
         bus.publish(Signal.SPEED, speedKmh, Source.GPS)
         if ((speedKmh ?: 0f) > 3f) heading(l)?.let { bearing = it }
+        recordServiceMileage(l)
         // Solo puntos buenos y en movimiento: parado, el GPS "camina" solo unos metros.
         if (l.accuracy <= 30f && (speedKmh ?: 0f) > 3f) {
             // El de antes ya había terminado (horas sin avanzar): este punto empieza otro y aquel se guarda.
