@@ -129,7 +129,8 @@ suspend fun keepWallpaper(context: Context, id: String) = withContext(Dispatcher
 /** Baja [name] a [target] solo si [read] lo puede leer (devuelve lo leído); si no, lanza y [target] no cambia. */
 private fun <T : Any> download(context: Context, name: String, target: File, read: (File) -> T?): T = replaceFile(target) { temp ->
     // Un 4xx (p. ej. un fondo que se quitó de la lista) llega como IOException igual que sin red.
-    val connection = Https.get(context, WALLPAPERS_URL + name)
+    val base = if (name.startsWith("kls-")) "https://raw.githubusercontent.com/Mortozera/litedashtheme/future-wallpapers/" else WALLPAPERS_URL
+    val connection = Https.get(context, base + name)
     connection.inputStream.use { input -> temp.outputStream().use { input.copyTo(it) } }
     read(temp) ?: throw IOException("unreadable $name")
 }

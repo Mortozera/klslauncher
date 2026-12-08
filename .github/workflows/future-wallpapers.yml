@@ -1,0 +1,26 @@
+name: Publish KLS Future wallpapers
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/kls_future_wallpapers.py', '.github/workflows/future-wallpapers.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow numpy
+      - run: python tools/kls_future_wallpapers.py
+      - run: |
+          cd out
+          git init -b future-wallpapers
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add .
+          git commit -m "Generate KLS Future 4K wallpaper pairs"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" future-wallpapers
