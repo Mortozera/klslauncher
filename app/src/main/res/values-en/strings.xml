@@ -968,7 +968,7 @@
     <string name="garage_service_months">Time interval (months, optional)</string>
     <string name="garage_fuel">Fuel</string>
     <string name="garage_fuel_month">Spent this month: %1$s</string>
-    <string name="garage_fuel_efficiency">Last full-tank interval: %1$s km/L</string>
+    <string name="garage_fuel_efficiency">Last full-tank interval: %1$s km/L · cost/km: %2$s</string>
     <string name="garage_fuel_need_full">Mark at least two full tanks to calculate fuel economy.</string>
     <string name="garage_fuel_odometer">Vehicle odometer (km)</string>
     <string name="garage_fuel_liters">Liters filled</string>

@@ -60,9 +60,9 @@ internal fun GarageFuel(history: GarageHistory) {
 
     SettingsCard(stringResource(R.string.garage_fuel)) {
         Label(stringResource(R.string.garage_fuel_month, number.format(monthTotal)), Typography.body)
-        val economy = remember(history.fuel) { fuelEconomy(history.fuel) }
+        val economy = remember(history.fuel) { fuelConsumption(history.fuel) }
         Label(
-            if (economy != null) stringResource(R.string.garage_fuel_efficiency, number.format(economy))
+            if (economy != null) stringResource(R.string.garage_fuel_efficiency, number.format(economy.kmPerLiter), number.format(economy.costPerKm))
             else stringResource(R.string.garage_fuel_need_full),
             Typography.small, c.textMuted,
         )

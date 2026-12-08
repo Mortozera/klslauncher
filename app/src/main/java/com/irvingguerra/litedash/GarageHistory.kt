@@ -26,15 +26,19 @@ internal fun dayAt(millis: Long): Day {
 }
 
 /** Partial fills between two full tanks count in the distance-per-liter calculation. */
-internal fun fuelEconomy(newestFirst: List<FuelRecord>): Double? {
+internal data class FuelConsumption(val kmPerLiter: Double, val costPerKm: Double)
+
+internal fun fuelConsumption(newestFirst: List<FuelRecord>): FuelConsumption? {
     val end = newestFirst.indexOfFirst { it.full }
     if (end < 0) return null
     val previous = newestFirst.subList(end + 1, newestFirst.size).indexOfFirst { it.full }
     if (previous < 0) return null
     val start = end + 1 + previous
     val distance = newestFirst[end].odometerKm - newestFirst[start].odometerKm
-    val liters = newestFirst.subList(end, start).sumOf { it.liters }
-    return (distance / liters).takeIf { it.isFinite() && it > 0 }
+    val fills = newestFirst.subList(end, start)
+    val liters = fills.sumOf { it.liters }
+    if (distance <= 0 || liters <= 0) return null
+    return FuelConsumption(distance / liters, fills.sumOf { it.cost } / distance)
 }
 
 internal data class GarageSnapshot(val gpsMeters: Long, val services: List<ServiceRecord>, val fuel: List<FuelRecord>) {

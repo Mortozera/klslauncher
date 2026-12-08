@@ -1016,7 +1016,7 @@
     <string name="garage_service_months">Intervalo por fecha (meses, opcional)</string>
     <string name="garage_fuel">Combustible</string>
     <string name="garage_fuel_month">Gasto del mes: %1$s</string>
-    <string name="garage_fuel_efficiency">Último intervalo de tanque lleno: %1$s km/L</string>
+    <string name="garage_fuel_efficiency">Último intervalo de tanque lleno: %1$s km/L · costo/km: %2$s</string>
     <string name="garage_fuel_need_full">Marca al menos dos llenados completos para calcular el consumo.</string>
     <string name="garage_fuel_odometer">Odómetro del auto (km)</string>
     <string name="garage_fuel_liters">Litros abastecidos</string>

@@ -10,8 +10,10 @@ class GarageHistoryTest {
         val full = FuelRecord(3, 1_400.0, 30.0, 5.0, true)
         val partial = FuelRecord(2, 1_100.0, 10.0, 5.0, false)
         val baseline = FuelRecord(1, 1_000.0, 45.0, 5.0, true)
-        assertEquals(10.0, fuelEconomy(listOf(full, partial, baseline))!!, 0.001)
-        assertNull(fuelEconomy(listOf(full, partial)))
+        val consumption = fuelConsumption(listOf(full, partial, baseline))!!
+        assertEquals(10.0, consumption.kmPerLiter, 0.001)
+        assertEquals(0.5, consumption.costPerKm, 0.001)
+        assertNull(fuelConsumption(listOf(full, partial)))
     }
 
     @Test
