@@ -91,8 +91,6 @@ import com.irvingguerra.litedash.core.ui.blurredBackdrop
 import com.irvingguerra.litedash.core.ui.FileBrowser
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
-import com.irvingguerra.litedash.core.ui.MORSE_ASPECT
-import com.irvingguerra.litedash.core.ui.MorseMark
 import androidx.compose.ui.res.painterResource
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Segmented
@@ -480,7 +478,11 @@ fun ImageTile(name: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     ) {
         when {
             image != null -> Image(image, null, Modifier.fillMaxSize(0.8f))
-            loaded.loaded && placeholder -> MorseMark(Modifier.fillMaxWidth(0.5f).aspectRatio(MORSE_ASPECT))
+            loaded.loaded && placeholder -> Image(
+                painterResource(R.drawable.kls_launcher_legacy),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.fillMaxSize(0.5f),
+            )
         }
     }
 }
@@ -493,8 +495,7 @@ fun SavedTileImage(name: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Animación de entrada al abrir LiteDash. Sin imagen propia, la marca —·· se arma (el guion
- * entra y los puntos caen saltando); con tu imagen, aparece desde el fondo y crece un poco.
+ * Animación de entrada con el logo de KLSLauncher o la imagen elegida por el usuario.
  * Al final se desvanece hacia el inicio. Un toque la salta.
  */
 @Composable
@@ -536,7 +537,7 @@ fun LogoIntro(onDone: () -> Unit) {
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onDone),
         contentAlignment = Alignment.Center,
     ) {
-        // Con tu imagen, la tuya; sin ella, la marca de LiteDash armándose.
+        // Muestra el logo de KLSLauncher cuando no hay una imagen propia.
         val image = logo.image
         when {
             image != null -> Box(
@@ -544,7 +545,7 @@ fun LogoIntro(onDone: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) { Image(image, null, Modifier.fillMaxSize(0.7f)) }
             logo.loaded -> Image(
-                painter = painterResource(R.drawable.ic_launcher_foreground),
+                painter = painterResource(R.drawable.kls_launcher_legacy),
                 contentDescription = stringResource(R.string.app_name),
                 modifier = Modifier.fillMaxWidth(0.36f).aspectRatio(1f).graphicsLayer {
                     scaleX = scale.value; scaleY = scale.value; this.alpha = alpha.value

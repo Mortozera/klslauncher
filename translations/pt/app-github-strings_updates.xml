@@ -6,10 +6,10 @@
     <string name="up_to_date">Você tem a versão mais recente.</string>
     <string name="update_error">Não foi possível verificar. Confira sua conexão e tente de novo.</string>
     <string name="update_download_error">Não foi possível baixar: o GitHub não respondeu ou a conexão caiu. Tente de novo em alguns minutos.</string>
-    <string name="new_version">LiteDash %1$s está pronto</string>
+    <string name="new_version">KLSLauncher %1$s está pronto</string>
     <string name="download_install">Baixar e instalar · %1$.1f MB</string>
     <string name="installing">Abrindo o instalador do Android…</string>
-    <string name="install_permission">O Android pede que você permita que o LiteDash instale apps (só para as próprias atualizações). Ative na tela que abriu e volte.</string>
+    <string name="install_permission">O Android pede que você permita que o KLSLauncher instale apps (só para as próprias atualizações). Ative na tela que abriu e volte.</string>
     <string name="already_allowed">Já permiti, instalar</string>
     <string name="install_error">O Android não conseguiu instalar. Tente de novo.</string>
     <string name="install_aborted">A instalação foi cancelada.</string>

@@ -9,7 +9,7 @@
     <string name="report_problem">O que acontece?</string>
     <string name="report_workshop">Oficina (OBD)</string>
     <string name="report_lights">Dia e noite / faróis</string>
-    <string name="report_music_usb">Arquivos (player do LiteDash)</string>
+    <string name="report_music_usb">Arquivos (player do KLSLauncher)</string>
     <string name="report_music_bt">Bluetooth (da tela)</string>
     <string name="report_music_app">Seu app de música (Spotify, YouTube Music…)</string>
     <string name="report_radio_fm">FM da tela</string>

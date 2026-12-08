@@ -51,7 +51,7 @@
     <string name="map_offline_no_room">Não cabe no armazenamento: escolha um raio menor ou libere espaço.</string>
     <string name="map_offline_my_location">Minha localização</string>
     <string name="map_tab_app">App de mapas</string>
-    <string name="map_tab_look">Mapa do LiteDash</string>
+    <string name="map_tab_look">Mapa do KLSLauncher</string>
     <string name="map_tab_style">Aparência do mapa</string>
     <string name="map_look_help">Muda todos os seus widgets Mapa e o mapa em tela cheia (inclusive os que você mudou à parte).</string>
     <string name="map_pack_help">Todo o seu estado sem internet, em um único download. Atualizado algumas vezes por ano.</string>

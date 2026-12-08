@@ -366,7 +366,7 @@ object Player {
 
     private fun ensureSession() {
         if (session != null) return
-        session = MediaSession(app, "LiteDash").apply {
+        session = MediaSession(app, "KLSLauncher").apply {
             // Android 6–7.1 solo manda las teclas de medios (volante, botones) a las sesiones que lo piden; desde la 8
             // todas las reciben y la bandera ya no existe.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {

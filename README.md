@@ -1,8 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/png/litedash-horizontal-sobre-oscuro.png">
-    <img src="brand/png/litedash-horizontal-sobre-claro.png" alt="LiteDash" width="420">
-  </picture>
+  <img src="brand/klslauncher.svg" alt="KLSLauncher" width="108">
+  <br><strong>KLSLauncher</strong>
 </p>
 
 <p align="center">
@@ -11,7 +9,7 @@
   <b>Android 6.0+ · Gratis · Sin anuncios · GPL-3.0</b><br><br>
   <a href="https://litedash.dev/">Sitio</a> ·
   <a href="https://play.google.com/store/apps/details?id=com.irvingguerra.litedash">Google Play</a> ·
-  <a href="https://github.com/IrvingGuerra/litedash/releases/latest">Descargar APK</a> ·
+  <a href="https://github.com/Mortozera/litedashtheme/releases/latest">Descargar APK</a> ·
   <a href="https://litedash.dev/compare/">Comparativa</a> ·
   <a href="https://litedash.dev/en/">English</a>
 </p>
@@ -35,7 +33,7 @@
 
 ## Qué es
 
-LiteDash es la pantalla de inicio (launcher) para las pantallas Android de autos y motos
+KLSLauncher es la pantalla de inicio (launcher) para las pantallas Android de autos y motos
 (*head units*, las "chinas" de 7" a 11"), tablets y teléfonos. **En 2.2 MB trae navegación sin
 conexión, escáner OBD2, presión de llantas, la radio FM de tu pantalla, reproductor USB,
 velocímetros y tu auto en 3D.** Todo es opcional y viene apagado, para que vuele hasta en una pantalla de 1 GB de RAM: lo
@@ -63,7 +61,7 @@ agrandar o quitar widgets.
 
 ## What it is (English)
 
-LiteDash is a home screen (launcher) for Android car and motorcycle head units, tablets and phones.
+KLSLauncher is a home screen (launcher) for Android car and motorcycle head units, tablets and phones.
 **In 2.2 MB it packs offline turn-by-turn navigation, an OBD2 scanner, TPMS tire pressure, your
 unit's factory FM radio, its own USB music player, speedometers and your car in 3D.** Everything is optional and off by
 default, so it stays fast on 1 GB units running Android 6.0 or newer. No ads, no tracking, no

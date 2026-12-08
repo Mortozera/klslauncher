@@ -111,7 +111,7 @@ object BluetoothExport {
     /** El info.txt: el equipo y, por app, versión, tamaño y lo que deja ver (componentes y nombres del manifiesto). */
     private fun info(context: Context, plans: List<Plan>): String = buildString {
         val own = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
-        appendLine("LiteDash ${own?.versionName} (${own?.let(PackageInfoCompat::getLongVersionCode)}) · app de Bluetooth exportada")
+        appendLine("KLSLauncher ${own?.versionName} (${own?.let(PackageInfoCompat::getLongVersionCode)}) · app de Bluetooth exportada")
         appendLine("Equipo: ${Build.MANUFACTURER} / ${Build.BRAND} / ${Build.MODEL} / ${Build.DEVICE}")
         appendLine("Placa: ${Build.BOARD} · ${Build.HARDWARE}")
         appendLine("Android API ${Build.VERSION.SDK_INT}")

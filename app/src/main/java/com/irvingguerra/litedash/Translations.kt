@@ -86,6 +86,9 @@ internal class TranslatedResources(
     private val pack: LanguagePack,
     private val locale: Locale,
 ) : Resources(base.assets, base.displayMetrics, base.configuration) {
+    private val oldLauncherName = Regex("""\bLiteDash\b(?!\s+Connect\b)""")
+    private fun String.launcherName() = oldLauncherName.replace(this, "KLSLauncher")
+
     private val texts = ConcurrentHashMap<Int, CharSequence>()
     private val plurals = ConcurrentHashMap<Int, Map<String, String>>()
 
@@ -97,7 +100,7 @@ internal class TranslatedResources(
         if (!ours(id)) return super.getText(id)
         return texts.getOrPut(id) {
             val en = english.getText(id)
-            pack.text(getResourceEntryName(id), en.toString()) ?: en
+            pack.text(getResourceEntryName(id), en.toString())?.launcherName() ?: en
         }
     }
 
@@ -107,7 +110,7 @@ internal class TranslatedResources(
         if (!ours(id)) return super.getQuantityText(id, quantity)
         // "other" del inglés: la que trae todos los datos (con 0, el inglés siempre elige "other").
         val forms = plurals.getOrPut(id) { pack.plural(getResourceEntryName(id), english.getQuantityText(id, 0).toString()) }
-        return forms[category(quantity, forms.keys)] ?: english.getQuantityText(id, quantity)
+        return forms[category(quantity, forms.keys)]?.launcherName() ?: english.getQuantityText(id, quantity)
     }
 
     // Segunda red: si un texto traducido no se puede formatear con sus datos (un paquete con un marcador que la
@@ -127,7 +130,7 @@ internal class TranslatedResources(
     override fun getStringArray(id: Int): Array<String> {
         if (!ours(id)) return super.getStringArray(id)
         val en = english.getStringArray(id)
-        return pack.array(getResourceEntryName(id), en) ?: en
+        return pack.array(getResourceEntryName(id), en)?.map { it.launcherName() }?.toTypedArray() ?: en
     }
 
     /**

@@ -615,8 +615,8 @@ private fun DiagnosticsCard(repo: TpmsRepository) {
             for (l in lines.takeLast(40)) Label(l, Typography.small.copy(fontFamily = FontFamily.Monospace), c.textMuted, maxLines = 2)
         }
         Button(stringResource(R.string.tires_copy), {
-            val text = "LiteDash ${BuildConfig.VERSION_NAME} · ${repo.source?.key}\n" + lines.joinToString("\n")
-            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("LiteDash", text))
+            val text = "KLSLauncher ${BuildConfig.VERSION_NAME} · ${repo.source?.key}\n" + lines.joinToString("\n")
+            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("KLSLauncher", text))
         })
     }
 }
