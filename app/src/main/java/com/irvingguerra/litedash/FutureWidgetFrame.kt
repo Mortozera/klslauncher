@@ -3,6 +3,7 @@ package com.irvingguerra.litedash
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -28,7 +29,14 @@ internal fun FutureWidgetFrame(design: String, clock: Boolean, content: @Composa
     val accent = LocalColors.current.accent
     Box(Modifier.fillMaxSize()) {
         content()
-        if (clock) FutureAnalogClock(Modifier.align(androidx.compose.ui.Alignment.BottomEnd))
+        if (clock) {
+            Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd).size(48.dp)) {
+                FutureGaugeTrim(design, Modifier.fillMaxSize(), "clock")
+                FutureAnalogClock(Modifier.align(androidx.compose.ui.Alignment.Center))
+            }
+        } else {
+            FutureGaugeTrim(design, Modifier.align(androidx.compose.ui.Alignment.BottomEnd).size(24.dp), "button")
+        }
         Canvas(Modifier.matchParentSize()) {
             val inset = 3.dp.toPx()
             if (size.width <= inset * 4 || size.height <= inset * 4) return@Canvas

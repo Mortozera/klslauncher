@@ -47,14 +47,14 @@ private fun mesh(index: Int): List<Face> {
 }
 
 @Composable
-internal fun FutureGaugeTrim(id: String?, modifier: Modifier) {
+internal fun FutureGaugeTrim(id: String?, modifier: Modifier, kind: String = "gauge") {
     val index = futureGaugeIds.indexOf(id ?: return)
     if (index < 0) return
     val accent = LocalColors.current.accent
     val context = androidx.compose.ui.platform.LocalContext.current
-    val downloaded = androidx.compose.runtime.produceState<List<Face>?>(null, id) {
+    val downloaded = androidx.compose.runtime.produceState<List<Face>?>(null, id, kind) {
         value = null
-        value = FutureModelLoader.load(context, id, "gauge")?.let { decodeFutureMesh(it) }
+        value = FutureModelLoader.load(context, id, kind)?.let { decodeFutureMesh(it) }
     }
     val fallback = androidx.compose.runtime.remember(index) { mesh(index) }
     val faces = downloaded.value ?: fallback
