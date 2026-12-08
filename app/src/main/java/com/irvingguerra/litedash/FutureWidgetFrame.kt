@@ -28,6 +28,7 @@ internal fun FutureWidgetFrame(design: String, clock: Boolean, content: @Composa
     val accent = LocalColors.current.accent
     Box(Modifier.fillMaxSize()) {
         content()
+        if (clock) FutureAnalogClock(Modifier.align(androidx.compose.ui.Alignment.BottomEnd))
         Canvas(Modifier.matchParentSize()) {
             val inset = 3.dp.toPx()
             if (size.width <= inset * 4 || size.height <= inset * 4) return@Canvas

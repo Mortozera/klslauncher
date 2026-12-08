@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/kls_future_wallpapers.py', '.github/workflows/future-wallpapers.yml']
+    paths: ['tools/kls_future_wallpapers.py', '.github/workflows/future-wallpapers.yml', 'tools/kls_future_models.py']
 permissions:
   contents: write
 jobs:
@@ -16,6 +16,7 @@ jobs:
           python-version: '3.12'
       - run: pip install pillow numpy
       - run: python tools/kls_future_wallpapers.py
+      - run: python tools/kls_future_models.py
       - run: |
           cd out
           git init -b future-wallpapers
