@@ -25,7 +25,7 @@ jobs:
       - name: Revisar que la etiqueta coincida con version.properties
         run: |
           version=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+          if [ "$GITHUB_REF_NAME" != "main" ] && [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con VERSION_NAME=$version"
             exit 1
           fi
@@ -72,4 +72,4 @@ jobs:
         run: |
           extra=""
           case "$VERSION" in *-beta.*|*-rc.*) extra="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" out/* --title "LiteDash $VERSION" --notes-file notes.md $extra
+          gh release create "v$VERSION" out/* --target "$GITHUB_SHA" --title "KLSLauncher $VERSION" --notes-file notes.md $extra
