@@ -403,6 +403,7 @@ fun GaugeCard(
     title: String = "",
     /** En una fila: arco a la derecha (velocímetro) en vez de anillo a la izquierda (medidores). */
     arc: Boolean = false,
+    futureDesign: String? = null,
 ) {
     val shown = remember { Animatable(0f) }
     LaunchedEffect(fraction) { shown.animateTo(fraction.coerceIn(0f, 1f), tween(250)) }
@@ -421,6 +422,7 @@ fun GaugeCard(
             val above = maxHeight - frontSpace
             // Esfera y Degradado sin nada al frente llenan la pieza (el arco mide vez y media su radio de alto).
             val side = minOf(maxWidth, maxHeight * if (parts.fills) FILL_ASPECT else 1.15f)
+            if (!compact) FutureGaugeTrim(futureDesign, Modifier.fillMaxSize())
             if (compact) CompactGauge(number, unit, tag, title, arc, parts, maxWidth, maxHeight)
             else when (look.style) {
                 GaugeStyle.NEEDLE -> NeedleGauge(number, unit, tag, parts, side = minOf(maxWidth, maxHeight * 1.15f))

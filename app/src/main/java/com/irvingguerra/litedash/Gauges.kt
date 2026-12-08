@@ -32,7 +32,7 @@ fun SpeedometerTile(d: Dependencies, look: GaugeLook) {
     if (!obdOn) KeepTripRunning(d.trip)
     val kmh = d.bus.watch(Signal.SPEED)
     val miles = d.prefs.units.miles
-    SpeedGaugeCard((kmh ?: 0f).toMiles(miles), miles, speedTag(d), look, d.prefs.carColor, rememberSpeedFront(d, look))
+    SpeedGaugeCard((kmh ?: 0f).toMiles(miles), miles, speedTag(d), look, d.prefs.carColor, rememberSpeedFront(d, look), futureDesign = d.prefs.design)
 }
 
 /**
@@ -61,7 +61,7 @@ fun speedTag(d: Dependencies) = d.bus.source(Signal.SPEED)?.name.orEmpty()
  * usan la pieza y la vista previa de Personalizar medidor. [front]: ver [rememberSpeedFront].
  */
 @Composable
-fun SpeedGaugeCard(speed: Float, miles: Boolean, tag: String, look: GaugeLook, carColor: Color, front: (@Composable (Modifier) -> Unit)? = null) {
+fun SpeedGaugeCard(speed: Float, miles: Boolean, tag: String, look: GaugeLook, carColor: Color, front: (@Composable (Modifier) -> Unit)? = null, futureDesign: String? = null) {
     val max = look.speedMax(miles).toFloat()
     // Marcas cada 20 km/h (10 mph); con 240 o más, cada 40 (20 mph) para que no se amontonen.
     val ticks = ticksFor(max, miles)
@@ -80,6 +80,7 @@ fun SpeedGaugeCard(speed: Float, miles: Boolean, tag: String, look: GaugeLook, c
         front = front,
         title = stringResource(R.string.speed_title),
         arc = true,
+        futureDesign = futureDesign,
     )
 }
 
