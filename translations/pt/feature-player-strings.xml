@@ -43,4 +43,14 @@
     <string name="library_browse_memory">Não abriu? Procurar no armazenamento</string>
     <string name="library_capped">Mostrando %1$s músicas</string>
     <string name="player_cannot_open_track">Não foi possível abrir esta música.</string>
+    <string name="library_playlists">Playlists</string>
+    <string name="library_save_playlist">Salvar na playlist</string>
+    <string name="library_playlist_name">Nome da playlist</string>
+    <string name="library_playlist_create">Criar playlist</string>
+    <string name="library_playlist_append">Adicionar a uma playlist existente</string>
+    <string name="library_playlist_empty">Use o botão + em uma faixa ou grupo para criar uma playlist.</string>
+    <string name="library_playlist_missing">Algumas faixas estão indisponíveis na biblioteca conectada.</string>
+    <string name="library_delete_playlist">Excluir esta playlist?</string>
+    <string name="library_playlist_delete">Excluir</string>
+    <string name="library_playlist_cancel">Cancelar</string>
 </resources>

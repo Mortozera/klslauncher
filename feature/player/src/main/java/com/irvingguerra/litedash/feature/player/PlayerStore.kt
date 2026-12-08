@@ -1,6 +1,7 @@
 package com.irvingguerra.litedash.feature.player
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
@@ -35,6 +36,20 @@ class PlayerStore(context: Context) {
 
     fun setFavorites(list: List<Station>) = putStations(KEY_FAVORITES, list)
 
+    internal fun playlists(): List<MusicPlaylist> = playlistsFromJson(p.getString(KEY_PLAYLISTS, null))
+
+    internal fun setPlaylists(lists: List<MusicPlaylist>) = p.edit {
+        putString(KEY_PLAYLISTS, playlistsToJson(lists))
+    }
+
+    internal fun observePlaylists(onChanged: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == KEY_PLAYLISTS) onChanged()
+        }
+        p.registerOnSharedPreferenceChangeListener(listener)
+        return { p.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
     private fun stations(key: String) = stationsFromJson(p.getString(key, null))
 
     private fun putStations(key: String, list: List<Station>) = p.edit { putString(key, stationsToJson(list)) }
@@ -54,6 +69,7 @@ class PlayerStore(context: Context) {
     private companion object {
         const val KEY_LAST_RADIO_STATION = "last_radio_station"
         const val KEY_MUSIC_FOLDER = "music_folder"
+        const val KEY_PLAYLISTS = "local_playlists"
         const val KEY_SHUFFLE = "shuffle"
     }
 }

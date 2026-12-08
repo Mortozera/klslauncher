@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Icon
@@ -58,6 +60,7 @@ import com.irvingguerra.litedash.feature.music.Drive
 import com.irvingguerra.litedash.feature.music.Drives
 import com.irvingguerra.litedash.feature.music.R as MusicR
 import java.text.NumberFormat
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -84,7 +87,7 @@ fun PlayerBrowser(
 
 // --- Memoria USB ---
 
-private enum class Group(val title: Int) { FOLDERS(R.string.library_folders), ARTISTS(R.string.library_artists), ALBUMS(R.string.library_albums), ALL(R.string.library_all) }
+private enum class Group(val title: Int) { FOLDERS(R.string.library_folders), ARTISTS(R.string.library_artists), ALBUMS(R.string.library_albums), ALL(R.string.library_all), PLAYLISTS(R.string.library_playlists) }
 
 /** Dónde se quedó la biblioteca USB: sobrevive a cerrarla y abrirla. */
 private object LibraryBrowserMemory {
@@ -155,7 +158,7 @@ private fun LibraryBrowser(onPicked: () -> Unit, modifier: Modifier) {
         value = withContext(Dispatchers.IO) { Library.find(context) }
     }
     val (drive, tracks) = loaded ?: return Label(stringResource(R.string.library_loading), Typography.body, c.textMuted, modifier = modifier)
-    if (drive == null || tracks.isEmpty()) {
+    if ((drive == null || tracks.isEmpty()) && LibraryBrowserMemory.group != Group.PLAYLISTS) {
         // Con desplazamiento: en pantallas bajas el botón de la carpeta quedaba fuera.
         return Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (drive == null) Icon(Icons.usb, c.textMuted, 40.dp)
@@ -163,6 +166,7 @@ private fun LibraryBrowser(onPicked: () -> Unit, modifier: Modifier) {
             Label(if (drive == null) stringResource(R.string.library_no_drive) else stringResource(R.string.library_unreadable, drive.name), Typography.body, c.textMuted)
             if (drive == null) Label(stringResource(R.string.library_pick_folder_help), Typography.small, c.textMuted)
             folderButton()
+            Button(stringResource(R.string.library_playlists), { LibraryBrowserMemory.pick(Group.PLAYLISTS) })
         }
     }
 
@@ -174,6 +178,26 @@ private fun LibraryBrowser(onPicked: () -> Unit, modifier: Modifier) {
             Group.ARTISTS -> Library.groups(tracks) { it.artist }
             Group.ALBUMS -> Library.groups(tracks) { it.album }
             Group.ALL -> mapOf("" to tracks)
+            Group.PLAYLISTS -> emptyMap()
+        }
+    }
+    val store = remember(context) { PlayerStore(context) }
+    var playlists by remember(store) { mutableStateOf(store.playlists()) }
+    DisposableEffect(store) {
+        val unsubscribe = store.observePlaylists { playlists = store.playlists() }
+        onDispose { unsubscribe() }
+    }
+    var pending by remember { mutableStateOf<List<String>?>(null) }
+    pending?.let { keys ->
+        SavePlaylistDialog(playlists, { pending = null }) { id, name ->
+            val current = store.playlists()
+            val updated = if (id == null) {
+                current + MusicPlaylist(UUID.randomUUID().toString(), name, keys)
+            } else {
+                current.map { if (it.id == id) it.copy(keys = (it.keys + keys).distinct()) else it }
+            }
+            store.setPlaylists(updated)
+            pending = null
         }
     }
     val playing = Player.state.current?.key
@@ -184,7 +208,7 @@ private fun LibraryBrowser(onPicked: () -> Unit, modifier: Modifier) {
             val tabs = @Composable {
                 Segmented(Group.entries.map { it to stringResource(it.title) }, group, { memory.pick(it) }, Modifier.horizontalScroll(rememberScrollState()))
             }
-            if (narrow) tabs() else TabsWithFolder(tabs, { Label(drive.name, Typography.small, c.textMuted, 1) }, folderButton)
+            if (narrow) tabs() else TabsWithFolder(tabs, { Label(drive?.name.orEmpty(), Typography.small, c.textMuted, 1) }, folderButton)
             // Con el tope de canciones ([Library.MAX_FILES]) se dice: si no, faltan canciones sin explicación.
             if (tracks.size >= Library.MAX_FILES) {
                 Label(stringResource(R.string.library_capped, NumberFormat.getIntegerInstance().format(Library.MAX_FILES)), Typography.small, c.textMuted, modifier = Modifier.padding(top = 6.dp))
@@ -192,13 +216,17 @@ private fun LibraryBrowser(onPicked: () -> Unit, modifier: Modifier) {
             Spacer(Modifier.height(10.dp))
             // Si la memoria cambió y el grupo recordado ya no está, a la lista.
             val shown = memory.inside?.takeIf { it in groups }
-            if (group == Group.ALL || shown != null) {
+            if (group == Group.PLAYLISTS) {
+                SavedPlaylists(tracks, playlists, store, playing, onPicked)
+            } else if (group == Group.ALL || shown != null) {
                 val list = if (group == Group.ALL) tracks else groups[shown].orEmpty()
                 LazyColumn(Modifier.fillMaxSize()) {
                     item {
                         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             if (shown != null) IconButton(Icons.back, { memory.inside = null }, size = 44.dp, background = c.surfaceHigh)
                             Label(groupName(group, shown ?: ""), Typography.subtitle, maxLines = 1, modifier = Modifier.weight(1f))
+                            IconButton(Icons.plus, { pending = list.map { it.key }.distinct() }, size = 44.dp,
+                                label = stringResource(R.string.library_save_playlist))
                             if (!narrow) Button(stringResource(R.string.library_play_all), { Player.play(PlayerSource.USB, list, 0); onPicked() })
                             Button(stringResource(MusicR.string.music_shuffle), { Player.play(PlayerSource.USB, list.shuffled(), 0); onPicked() })
                         }
@@ -207,6 +235,10 @@ private fun LibraryBrowser(onPicked: () -> Unit, modifier: Modifier) {
                         BrowserRow(
                             Icons.music, t.title, listOf(t.artist, t.album).filter { it.isNotBlank() }.joinToString(" · "),
                             selected = t.key == playing,
+                            trailing = {
+                                IconButton(Icons.plus, { pending = listOf(t.key) }, size = 44.dp,
+                                    label = stringResource(R.string.library_save_playlist))
+                            },
                         ) { Player.play(PlayerSource.USB, list, list.indexOf(t)); onPicked() }
                     }
                 }
@@ -219,6 +251,109 @@ private fun LibraryBrowser(onPicked: () -> Unit, modifier: Modifier) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SavedPlaylists(
+    tracks: List<Track>,
+    playlists: List<MusicPlaylist>,
+    store: PlayerStore,
+    playing: String?,
+    onPicked: () -> Unit,
+) {
+    val c = LocalColors.current
+    val available = remember(tracks) { tracks.associateBy { it.key } }
+    val current = playlists.firstOrNull { it.id == LibraryBrowserMemory.inside }
+    var confirmDelete by remember(current?.id) { mutableStateOf(false) }
+    if (current == null) {
+        LazyColumn(Modifier.fillMaxSize()) {
+            if (playlists.isEmpty()) {
+                item { Label(stringResource(R.string.library_playlist_empty), Typography.body, c.textMuted) }
+            }
+            items(playlists, key = { it.id }) { playlist ->
+                val n = playlist.keys.size
+                BrowserRow(Icons.music, playlist.name, pluralStringResource(R.plurals.library_songs, n, n), false) {
+                    LibraryBrowserMemory.inside = playlist.id
+                }
+            }
+        }
+        return
+    }
+    val list = remember(current, available) { current.tracks(available) }
+    LazyColumn(Modifier.fillMaxSize()) {
+        item {
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                IconButton(Icons.back, { LibraryBrowserMemory.inside = null }, size = 44.dp,
+                    label = stringResource(R.string.library_playlists))
+                Label(current.name, Typography.subtitle, maxLines = 1, modifier = Modifier.weight(1f))
+                if (list.isNotEmpty()) {
+                    IconButton(Icons.play, { Player.play(PlayerSource.USB, list, 0); onPicked() }, size = 44.dp,
+                        label = stringResource(R.string.library_play_all))
+                }
+                IconButton(Icons.trash, { confirmDelete = true }, size = 44.dp,
+                    label = stringResource(R.string.library_delete_playlist))
+            }
+            if (list.size < current.keys.size) {
+                Label(stringResource(R.string.library_playlist_missing), Typography.small, c.textMuted)
+            }
+        }
+        items(list, key = { it.key }) { track ->
+            BrowserRow(Icons.music, track.title, track.artist, track.key == playing) {
+                Player.play(PlayerSource.USB, list, list.indexOf(track))
+                onPicked()
+            }
+        }
+    }
+    if (confirmDelete) {
+        PlaylistDialog(onDismiss = { confirmDelete = false }) {
+            Label(stringResource(R.string.library_delete_playlist), Typography.subtitle)
+            Label(current.name, Typography.body, maxLines = 2)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(stringResource(R.string.library_playlist_cancel), { confirmDelete = false })
+                Button(stringResource(R.string.library_playlist_delete), {
+                    store.setPlaylists(store.playlists().filterNot { it.id == current.id })
+                    LibraryBrowserMemory.inside = null
+                }, primary = true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavePlaylistDialog(
+    playlists: List<MusicPlaylist>,
+    onDismiss: () -> Unit,
+    onSave: (String?, String) -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf("") }
+    PlaylistDialog(onDismiss) {
+        Label(stringResource(R.string.library_save_playlist), Typography.subtitle)
+        TextInput(name, { name = it.take(80) }, stringResource(R.string.library_playlist_name), Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(stringResource(R.string.library_playlist_cancel), onDismiss)
+            Button(stringResource(R.string.library_playlist_create), { onSave(null, name.trim()) },
+                primary = true, enabled = name.isNotBlank())
+        }
+        if (playlists.isNotEmpty()) {
+            Label(stringResource(R.string.library_playlist_append), Typography.label)
+            for (playlist in playlists) {
+                BrowserRow(Icons.plus, playlist.name, "", false) { onSave(playlist.id, playlist.name) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaylistDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    val c = LocalColors.current
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(c.background)
+                .verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) { content() }
     }
 }
 
