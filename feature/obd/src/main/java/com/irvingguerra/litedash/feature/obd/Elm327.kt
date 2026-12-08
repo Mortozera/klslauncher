@@ -226,6 +226,11 @@ class Elm327(
     /** Códigos de falla: "03" guardados, "07" pendientes, "0A" permanentes. */
     fun troubleCodes(mode: String): List<String> = parseTroubleCodes(mode, command(mode, 5_000))
 
+    internal fun freezeFramePid(pid: Int): IntArray? {
+        val id = "%02X".format(pid)
+        return parseFreezeFramePid(pid, command("02${id}00", 1_000))
+    }
+
     /** Borra códigos y apaga la luz de falla (también reinicia los monitores). */
     fun clearCodes(): Boolean = afterHead("44", command("04", 5_000)) != null
 
@@ -300,6 +305,13 @@ internal fun afterHead(head: String, lines: List<String>): String? {
     }
     return null
 }
+
+/** The response must match both the requested PID and frame number zero. */
+internal fun parseFreezeFramePid(pid: Int, lines: List<String>): IntArray? =
+    afterHead("42%02X00".format(pid), lines)?.let(::hexBytes)
+
+internal fun freezeFrameCode(bytes: IntArray): String? =
+    if (bytes.size >= 2) codesOf(bytes.take(2)).firstOrNull() else null
 
 /** Largo (en hex) del encabezado CAN que algunos clones no quitan: 11 y 29 bits. */
 private val CAN_HEADERS = intArrayOf(3, 8)

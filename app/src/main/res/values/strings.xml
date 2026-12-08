@@ -1005,4 +1005,10 @@
     <string name="service_spark_plugs">Bujías</string>
     <string name="service_transmission">Fluido de transmisión</string>
     <string name="service_other">Otros</string>
+    <string name="obd_freeze_frame">Datos al fallar</string>
+    <string name="obd_freeze_help">Lee los datos que guardó la centralita cuando ocurrió una falla (modo OBD2 02).</string>
+    <string name="obd_freeze_read">Leer datos de la falla</string>
+    <string name="obd_freeze_code">Código que guardó la captura: %1$s</string>
+    <string name="obd_freeze_copy">Copiar datos</string>
+    <string name="obd_freeze_empty">No se recibió una captura. El vehículo puede no tener una guardada o no admitir esta lectura.</string>
 </resources>

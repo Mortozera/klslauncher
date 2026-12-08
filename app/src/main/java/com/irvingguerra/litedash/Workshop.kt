@@ -93,6 +93,15 @@ internal var obdStoppedByUser = false
 private const val WORKSHOP_TABS = "workshop"
 private const val CODES_TAB = 1
 private const val ADAPTER_TAB = 4
+private const val FREEZE_FRAME_TAB = 5
+
+internal enum class WorkshopPage(val index: Int, val title: Int) {
+    HEALTH(0, R.string.tab_health), CODES(CODES_TAB, R.string.obd_codes), SENSORS(2, R.string.tab_sensors),
+    CHARTS(3, R.string.tab_charts), ADAPTER(ADAPTER_TAB, R.string.tab_adapter_trips),
+    FREEZE_FRAME(FREEZE_FRAME_TAB, R.string.obd_freeze_frame),
+}
+
+internal fun openWorkshopPage(page: WorkshopPage) = selectTab(WORKSHOP_TABS, page.index)
 
 /**
  * El Taller (sección de Ajustes, "Salud del auto"), siempre con pestañas: el estado del auto por sistema,
@@ -149,7 +158,7 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
 
     // Sin adaptador (ni conectando a uno) abre donde se conecta; lo demás se ve en gris.
     val tab = tabs(
-        listOf(R.string.tab_health, R.string.obd_codes, R.string.tab_sensors, R.string.tab_charts, R.string.tab_adapter_trips),
+        WorkshopPage.entries.map { it.title },
         WORKSHOP_TABS,
         start = ADAPTER_TAB.takeIf { obd.state != ObdState.ON && obd.state != ObdState.CONNECTING },
     )
@@ -176,6 +185,7 @@ internal fun Workshop(d: Dependencies, onTires: () -> Unit) {
             }
             InspectionCard(report, reading)
         }
+        tab == FREEZE_FRAME_TAB -> FreezeFrameCard(d)
         tab == 2 -> LiveSensors(d)
         else -> LiveCharts(d)
     }

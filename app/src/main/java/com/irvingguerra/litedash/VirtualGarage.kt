@@ -89,11 +89,18 @@ internal fun VirtualGarage(d: Dependencies, open: (SettingsSection) -> Unit) {
     SettingsCard {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(stringResource(R.string.your_car), { open(SettingsSection.CAR) })
-            Button(stringResource(R.string.garage_obd), {
-                d.obdModule = true
-                open(SettingsSection.WORKSHOP)
-            })
             Button(stringResource(R.string.tires), { open(SettingsSection.TIRES) })
+        }
+    }
+    SettingsCard(stringResource(R.string.garage_obd)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (page in WorkshopPage.entries) {
+                Button(stringResource(page.title), {
+                    d.obdModule = true
+                    openWorkshopPage(page)
+                    open(SettingsSection.WORKSHOP)
+                }, primary = page == WorkshopPage.ADAPTER)
+            }
         }
     }
     SettingsCard(stringResource(R.string.garage_gps_title), stringResource(R.string.garage_gps_help)) {

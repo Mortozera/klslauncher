@@ -51,6 +51,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
+data class FreezeFrame(val code: String, val values: Map<String, Float>)
+
+private val freezeFramePids = setOf(0x04, 0x05, 0x06, 0x07, 0x0B, 0x0C, 0x0D, 0x0F, 0x11)
+
 private val elmProtocolNumber = Regex("(?:A)?[0-9A-C]")
 
 /** A qué adaptador conectarse. Se guarda para reconectar solo la próxima vez. */
@@ -703,6 +707,21 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
         val replies = withElm(p.id, s.elm) { it.module(p.setup, p.requests, RESTORE_ENGINE) } ?: return null
         if (replies.size < p.requests.size || replies.any { it == null }) return null
         return p.decode(replies.filterNotNull()).copy(profile = p.id)
+    }
+
+    /** SAE mode 02, frame zero. Keep reads tied to the same connection and release the lock between PIDs. */
+    suspend fun freezeFrame(): FreezeFrame? {
+        val connection = elm ?: return null
+        val code = withElm("020200", connection) { e ->
+            e.freezeFramePid(2)?.let(::freezeFrameCode)
+        } ?: return null
+        val values = linkedMapOf<String, Float>()
+        for (pid in Pids.filter { it.code in freezeFramePids }) {
+            val value = withElm("02", connection) { e -> e.freezeFramePid(pid.code)?.let(pid.decode) }
+            if (elm !== connection) return null
+            if (value != null) values[pid.signal] = value
+        }
+        return FreezeFrame(code, values)
     }
 
     /** Borra los códigos (el Taller pide confirmar antes con una alerta). */

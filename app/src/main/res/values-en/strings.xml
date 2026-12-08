@@ -957,4 +957,10 @@
     <string name="service_spark_plugs">Spark plugs</string>
     <string name="service_transmission">Transmission fluid</string>
     <string name="service_other">Other</string>
+    <string name="obd_freeze_frame">Freeze frame</string>
+    <string name="obd_freeze_help">Read the data the ECU saved when a fault occurred (OBD2 mode 02).</string>
+    <string name="obd_freeze_read">Read freeze frame</string>
+    <string name="obd_freeze_code">Fault code that stored the snapshot: %1$s</string>
+    <string name="obd_freeze_copy">Copy data</string>
+    <string name="obd_freeze_empty">No snapshot was received. The vehicle may have none stored or may not support this request.</string>
 </resources>

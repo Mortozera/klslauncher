@@ -951,4 +951,10 @@
     <string name="service_spark_plugs">Velas</string>
     <string name="service_transmission">Fluido do câmbio</string>
     <string name="service_other">Outros</string>
+    <string name="obd_freeze_frame">Dados da falha</string>
+    <string name="obd_freeze_help">Leia os dados que a central salvou quando ocorreu uma falha (modo OBD2 02).</string>
+    <string name="obd_freeze_read">Ler dados da falha</string>
+    <string name="obd_freeze_code">Código que gerou a captura: %1$s</string>
+    <string name="obd_freeze_copy">Copiar dados</string>
+    <string name="obd_freeze_empty">Nenhuma captura foi recebida. O veículo pode não ter uma captura salva ou não aceitar essa leitura.</string>
 </resources>
