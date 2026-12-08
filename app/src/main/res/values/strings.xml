@@ -966,4 +966,8 @@
     <string name="obd_protocol">Protocolo OBD: %1$s</string>
     <string name="obd_can_details">ISO 15765-4 CAN · %1$d bits · %2$d kbit/s</string>
     <string name="trips_show_more">Mostrar más viajes (%1$d de %2$d)</string>
+    <string name="kls_studio">KLS Studio</string>
+    <string name="kls_automations">Automatizaciones</string>
+    <string name="kls_resume_usb">Reanudar música local al abrir</string>
+    <string name="kls_resume_usb_help">Reanuda la última canción una vez si Archivos es la fuente seleccionada y la canción está disponible.</string>
 </resources>

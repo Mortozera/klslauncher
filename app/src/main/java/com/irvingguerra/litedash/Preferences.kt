@@ -31,6 +31,7 @@ internal object PrefKeys {
     const val THEME = "theme"
     const val NIGHT_SOURCE = "night_source"
     const val SCALE = "scale"
+    const val RESUME_USB_AT_START = "resume_usb_at_start"
     const val OFFLINE_GREETING = "offline_greeting"
     const val OFFLINE_VOICE = "offline_voice"
     const val CAR_NAME = "car_name"
@@ -536,6 +537,7 @@ class Preferences(context: Context) {
     /** Abrir LiteDash al encender la pantalla ([BootLaunch]); apagado de fábrica. */
     var openOnBoot by bool(PrefKeys.OPEN_ON_BOOT, false)
 
+    var resumeUsbAtStart by bool(PrefKeys.RESUME_USB_AT_START, false)
     var offlineGreeting by bool(PrefKeys.OFFLINE_GREETING, false)
     var offlineVoice by string(PrefKeys.OFFLINE_VOICE)
 

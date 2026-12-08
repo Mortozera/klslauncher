@@ -72,7 +72,7 @@ internal val ThemeOptions = listOf(
  */
 private enum class AppearanceTab(val title: Int) {
     HOME(R.string.tab_home), LANGUAGE_UNITS(R.string.tab_language_units), BAR(R.string.bar_edit), INTERFACE(R.string.tab_interface),
-    THEME_BRIGHTNESS(R.string.tab_theme_brightness),
+    THEME_BRIGHTNESS(R.string.tab_theme_brightness), STUDIO(R.string.kls_studio),
 }
 
 /** Las pestañas de Inicio y apariencia ([AppearanceTab]). */
@@ -96,6 +96,10 @@ internal fun Appearance(d: Dependencies, revision: Int, onEdit: () -> Unit, onTe
         AppearanceTab.BAR -> BarSettingsTab(d)
         AppearanceTab.INTERFACE -> InterfaceSettings(d.prefs)
         AppearanceTab.THEME_BRIGHTNESS -> ThemeBrightnessSettings(d.prefs, revision)
+        AppearanceTab.STUDIO -> {
+            DashboardDesignControls(d, onEdit, onTemplates, onDesigns, onAddTile)
+            InterfaceSettings(d.prefs)
+        }
     }
 }
 
@@ -329,6 +333,28 @@ private fun UnitsSettings(prefs: Preferences) {
 @Composable
 private fun HomeSettings(d: Dependencies, revision: Int, onEdit: () -> Unit, onTemplates: () -> Unit, onDesigns: () -> Unit, onAddTile: () -> Unit) {
     val prefs = d.prefs
+    DashboardDesignControls(d, onEdit, onTemplates, onDesigns, onAddTile)
+    // Sin título: el interruptor ya dice qué es.
+    SettingsCard { IntroSettings(prefs) }
+    SettingsCard(stringResource(R.string.your_name), stringResource(R.string.your_name_help)) {
+        DriverNameField(prefs)
+    }
+    SettingsCard { ParkedSettings(prefs) }
+    SettingsCard(stringResource(R.string.welcome_home_title)) {
+        // Al pedirlo a mano se vuelve a preguntar al abrir si no queda como inicio.
+        MakeHome(revision) { prefs.dontAskHome = false }
+        OpenOnBootSettings(prefs)
+    }
+}
+
+@Composable
+private fun DashboardDesignControls(
+    d: Dependencies,
+    onEdit: () -> Unit,
+    onTemplates: () -> Unit,
+    onDesigns: () -> Unit,
+    onAddTile: () -> Unit,
+) {
     DesignSettingsCard(d, onDesigns)
     SettingsCard(stringResource(R.string.layout), stringResource(R.string.arrange_help)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -343,17 +369,6 @@ private fun HomeSettings(d: Dependencies, revision: Int, onEdit: () -> Unit, onT
     SettingsCard(if (pages.pageCount > 1) stringResource(R.string.page_background_title, pages.page + 1) else stringResource(R.string.wallpaper_title)) {
         PageBackgroundSettings(d)
     }
-    // Sin título: el interruptor ya dice qué es.
-    SettingsCard { IntroSettings(prefs) }
-    SettingsCard(stringResource(R.string.your_name), stringResource(R.string.your_name_help)) {
-        DriverNameField(prefs)
-    }
-    SettingsCard { ParkedSettings(prefs) }
-    SettingsCard(stringResource(R.string.welcome_home_title)) {
-        // Al pedirlo a mano se vuelve a preguntar al abrir si no queda como inicio.
-        MakeHome(revision) { prefs.dontAskHome = false }
-        OpenOnBootSettings(prefs)
-    }
 }
 
 /**
@@ -361,7 +376,7 @@ private fun HomeSettings(d: Dependencies, revision: Int, onEdit: () -> Unit, onT
  * Android 10 necesita "Mostrar sobre otras apps"; si falta, se pide al prender y se avisa.
  */
 @Composable
-private fun OpenOnBootSettings(prefs: Preferences) {
+internal fun OpenOnBootSettings(prefs: Preferences) {
     val context = LocalContext.current
     var allowed by remember { mutableStateOf(BootLaunch.allowed(context)) }
     // Al volver de Ajustes de Android (donde se da el permiso) se revisa otra vez.

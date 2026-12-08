@@ -467,6 +467,7 @@ fun externalMapApp(d: Dependencies, apps: List<App>): App? = if (d.prefs.mapExte
 @Composable
 fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     if (d.prefs.welcomeSeen && d.prefs.offlineGreeting) OfflineGreeting(d.prefs)
+    if (d.prefs.welcomeSeen && d.prefs.resumeUsbAtStart) ResumeUsbAtStart(d.music)
     val c = LocalColors.current
     val context = LocalContext.current
     val apps = rememberApps(d.apps).orEmpty()
