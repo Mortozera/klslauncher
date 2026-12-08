@@ -11,6 +11,12 @@
         <intent>
             <action android:name="android.intent.action.ASSIST" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.tts.engine.INSTALL_TTS_DATA" />
+        </intent>
         <!-- Qué launchers hay y cuál es el predeterminado (solo para los reportes). -->
         <intent>
             <action android:name="android.intent.action.MAIN" />

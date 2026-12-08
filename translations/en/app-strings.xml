@@ -902,4 +902,18 @@
     <string name="garage_left">Rotate left</string>
     <string name="garage_right">Rotate right</string>
     <string name="garage_unavailable">The 3D view could not start on this device.</string>
+    <string name="offline_voice_title">KLS Voice offline</string>
+    <string name="offline_voice_help">Speak offline using a voice installed on Android.</string>
+    <string name="offline_voice_auto">Greet when KLSLauncher opens</string>
+    <string name="offline_voice_auto_help">Say the greeting once per app session.</string>
+    <string name="offline_voice_current">Installed voice: %1$s</string>
+    <string name="offline_voice_next">Next voice</string>
+    <string name="offline_voice_test">Test greeting</string>
+    <string name="offline_voice_install">Install Android voices</string>
+    <string name="offline_voice_missing">No offline voice is installed for this language.</string>
+    <string name="offline_voice_error">Could not start speech.</string>
+    <string name="offline_voice_greeting">Welcome to KLSLauncher.</string>
+    <string name="obd_protocol">OBD protocol: %1$s</string>
+    <string name="obd_can_details">ISO 15765-4 CAN · %1$d-bit ID · %2$d kbit/s</string>
+    <string name="trips_show_more">Show more trips (%1$d of %2$d)</string>
 </resources>

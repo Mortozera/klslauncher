@@ -73,7 +73,7 @@ internal fun openCarModels() = selectTab(CAR_TABS, 1)
  * repositorio: siguen aunque se cierre Ajustes.
  */
 @Composable
-internal fun CarSettings(d: Dependencies) {
+internal fun CarSettings(d: Dependencies, onDesigns: () -> Unit, openSection: (SettingsSection) -> Unit) {
     val prefs = d.prefs
     val cars = d.cars
     val c = LocalColors.current
@@ -101,7 +101,21 @@ internal fun CarSettings(d: Dependencies) {
     val entry = pkg?.let { p -> catalog?.firstOrNull { it.id == p.id } }
 
     var garageOpen by rememberSaveable { mutableStateOf(false) }
-    if (tab == 0 && garageOpen) GarageDialog(prefs.carColor) { garageOpen = false }
+    if (tab == 0 && garageOpen) {
+        GarageDialog(
+            d = d,
+            paint = prefs.carColor,
+            activeDesign = prefs.design,
+            onBack = { garageOpen = false },
+            onDesigns = { garageOpen = false; onDesigns() },
+            onWorkshop = if (d.obdModule) {
+                { garageOpen = false; openSection(SettingsSection.WORKSHOP) }
+            } else null,
+            onTires = if (d.hasTpmsSource) {
+                { garageOpen = false; openSection(SettingsSection.TIRES) }
+            } else null,
+        )
+    }
 
     if (tab == 0) SettingsCard {
         Box(Modifier.fillMaxWidth().widthIn(max = 520.dp).aspectRatio(1.8f)) {

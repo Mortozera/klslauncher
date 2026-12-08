@@ -1,6 +1,8 @@
 package com.irvingguerra.litedash
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,22 +34,42 @@ import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.Typography
 
+private val garageDesigns by lazy { DESIGNS.filter { it.id in futureGaugeIds } }
+
 @Composable
-internal fun GarageDialog(paint: Color, onBack: () -> Unit) {
+internal fun GarageDialog(
+    d: Dependencies,
+    paint: Color,
+    activeDesign: String?,
+    onBack: () -> Unit,
+    onDesigns: () -> Unit,
+    onWorkshop: (() -> Unit)?,
+    onTires: (() -> Unit)?,
+) {
     val colors = LocalColors.current
     val context = LocalContext.current
+    var selected by rememberSaveable(activeDesign) {
+        mutableIntStateOf(garageDesigns.indexOfFirst { it.id == activeDesign }.coerceAtLeast(0))
+    }
+    val design = garageDesigns[selected.coerceIn(garageDesigns.indices)]
     var failed by remember(context) { mutableStateOf(!supportsGarage(context)) }
 
     Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        val surface = if (failed) null else remember(context, paint, colors.accent) {
-            GarageSurface(context, paint.toArgb(), colors.accent.toArgb()) { failed = true }
+        val surface = if (failed) null else remember(context, paint) {
+            GarageSurface(context, paint.toArgb()) { failed = true }
         }
         Column(
             Modifier.fillMaxSize().background(colors.background).safeDrawingPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Label(stringResource(R.string.garage_title), Typography.label, colors.text, modifier = Modifier.weight(1f))
+                Row(Modifier.weight(2f, fill = false).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (onWorkshop != null) Button(stringResource(R.string.workshop), onWorkshop)
+                    if (onTires != null) Button(stringResource(R.string.tires), onTires)
+                    Button(stringResource(R.string.designs), onDesigns)
+                }
                 Button(stringResource(R.string.back), onBack)
             }
             if (surface == null) {
@@ -57,12 +81,34 @@ internal fun GarageDialog(paint: Color, onBack: () -> Unit) {
                     surface.onResume()
                     onPauseOrDispose { surface.onPause() }
                 }
-                AndroidView(factory = { surface }, modifier = Modifier.fillMaxWidth().weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    AndroidView(
+                        factory = { surface },
+                        modifier = Modifier.fillMaxSize(),
+                        update = { view ->
+                            view.setPalette((design.accent ?: colors.accent).toArgb(), (design.cardColor ?: colors.surface).toArgb())
+                        },
+                    )
+                    if (onTires != null) TirePills(d, onTires)
+                }
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Button(stringResource(R.string.garage_left), { surface.rotate(-30f) })
                     Button(stringResource(R.string.garage_right), { surface.rotate(30f) })
                     Button(stringResource(R.string.garage_reset), surface::resetAngle)
-                    Label(stringResource(R.string.garage_drag), Typography.small, colors.textMuted, modifier = Modifier.weight(1f))
+                    Label(stringResource(R.string.garage_drag), Typography.small, colors.textMuted)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Button(stringResource(R.string.wheel_previous), {
+                        selected = (selected + garageDesigns.lastIndex) % garageDesigns.size
+                    })
+                    Label(stringResource(design.name), Typography.label, colors.text, maxLines = 1,
+                        modifier = Modifier.weight(1f))
+                    Button(stringResource(R.string.wheel_next), { selected = (selected + 1) % garageDesigns.size })
                 }
             }
         }

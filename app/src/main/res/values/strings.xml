@@ -952,4 +952,18 @@
     <string name="garage_left">Girar a la izquierda</string>
     <string name="garage_right">Girar a la derecha</string>
     <string name="garage_unavailable">No se pudo iniciar la vista 3D en este dispositivo.</string>
+    <string name="offline_voice_title">KLS Voice sin conexión</string>
+    <string name="offline_voice_help">Usa una voz instalada en Android para hablar sin conexión.</string>
+    <string name="offline_voice_auto">Saludar al abrir KLSLauncher</string>
+    <string name="offline_voice_auto_help">Lee el saludo una vez por sesión de la app.</string>
+    <string name="offline_voice_current">Voz instalada: %1$s</string>
+    <string name="offline_voice_next">Siguiente voz</string>
+    <string name="offline_voice_test">Probar saludo</string>
+    <string name="offline_voice_install">Instalar voces en Android</string>
+    <string name="offline_voice_missing">No hay una voz sin conexión instalada para este idioma.</string>
+    <string name="offline_voice_error">No se pudo iniciar la voz.</string>
+    <string name="offline_voice_greeting">Te damos la bienvenida a KLSLauncher.</string>
+    <string name="obd_protocol">Protocolo OBD: %1$s</string>
+    <string name="obd_can_details">ISO 15765-4 CAN · %1$d bits · %2$d kbit/s</string>
+    <string name="trips_show_more">Mostrar más viajes (%1$d de %2$d)</string>
 </resources>

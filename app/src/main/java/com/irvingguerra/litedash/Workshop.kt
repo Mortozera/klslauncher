@@ -280,6 +280,9 @@ private fun Connection(d: Dependencies, permitted: Boolean, onPermitted: (Boolea
     LaunchedEffect(Unit) { if (d.prefs.obdModule == null) d.prefs.obdModule = true }
     // Volvió a conectar (aquí solo lo pide el usuario mientras está desconectado a mano): ya se mantiene otra vez.
     LaunchedEffect(obd.state) { if (obd.state == ObdState.CONNECTING || obd.state == ObdState.ON) obdStoppedByUser = false }
+    val protocol by produceState<String?>(null, obd.state, obd.target) {
+        value = if (obd.state == ObdState.ON) obd.protocolNumber() else null
+    }
     SettingsCard(stringResource(R.string.obd_adapter), stringResource(R.string.obd_adapter_help)) {
         val name = obd.target?.name ?: ""
         val status = when (obd.state) {
@@ -300,6 +303,16 @@ private fun Connection(d: Dependencies, permitted: Boolean, onPermitted: (Boolea
             else -> c.textMuted
         }
         Label(status, Typography.body, color)
+        if (obd.state == ObdState.ON) protocol?.let { code ->
+            val details = when (code.removePrefix("A")) {
+                "6" -> stringResource(R.string.obd_can_details, 11, 500)
+                "7" -> stringResource(R.string.obd_can_details, 29, 500)
+                "8" -> stringResource(R.string.obd_can_details, 11, 250)
+                "9" -> stringResource(R.string.obd_can_details, 29, 250)
+                else -> code
+            }
+            Label(stringResource(R.string.obd_protocol, details), Typography.small, c.textMuted)
+        }
         when {
             obd.state == ObdState.ON || obd.state == ObdState.CONNECTING -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(stringResource(R.string.obd_disconnect), {

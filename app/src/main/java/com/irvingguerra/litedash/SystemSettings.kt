@@ -74,6 +74,7 @@ import kotlinx.coroutines.withContext
 /** Pestañas de Acerca de y ayuda; Acerca de va primero (ahí abre el aviso de versión nueva). */
 internal enum class SystemTab(val title: Int) {
     ABOUT(R.string.tab_about), ANDROID(R.string.android_settings), REPORT(R.string.tab_report_problem),
+    VOICE(R.string.offline_voice_title),
 }
 
 /**
@@ -92,6 +93,7 @@ internal fun SystemSettings(d: Dependencies) {
         }
         SystemTab.ANDROID -> AndroidSettings()
         SystemTab.REPORT -> ScreenInfo(d)
+        SystemTab.VOICE -> OfflineVoiceSettings(d.prefs)
     }
 }
 

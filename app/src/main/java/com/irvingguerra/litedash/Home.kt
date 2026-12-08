@@ -466,6 +466,7 @@ fun externalMapApp(d: Dependencies, apps: List<App>): App? = if (d.prefs.mapExte
 /** Inicio: la barra de arriba (hora y avisos), el tablero personalizable y la barra de apps. */
 @Composable
 fun Home(d: Dependencies, revision: Int, homePressed: Int) {
+    if (d.prefs.welcomeSeen && d.prefs.offlineGreeting) OfflineGreeting(d.prefs)
     val c = LocalColors.current
     val context = LocalContext.current
     val apps = rememberApps(d.apps).orEmpty()

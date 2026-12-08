@@ -51,6 +51,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
+private val elmProtocolNumber = Regex("(?:A)?[0-9A-C]")
+
 /** A qué adaptador conectarse. Se guarda para reconectar solo la próxima vez. */
 sealed interface ObdTarget {
     val name: String
@@ -706,9 +708,14 @@ class ObdRepository(private val context: Context, private val bus: VehicleBus) {
     /** Borra los códigos (el Taller pide confirmar antes con una alerta). */
     suspend fun clearCodes(): Boolean = withElm("borrar códigos") { it.clearCodes() } ?: false
 
+    /** The adapter's current protocol. ATDPN queries the ELM327 without sending a request to the vehicle. */
+    suspend fun protocolNumber(): String? = withElm("ATDPN") { e ->
+        e.command("ATDPN").firstOrNull { elmProtocolNumber.matches(it) }
+    }
+
     /** Para los reportes: estado, adaptador, protocolo, qué datos da el auto, su primera respuesta y los últimos fallos. */
     suspend fun describe(): String {
-        val protocol = withElm("ATDPN") { it.command("ATDPN").firstOrNull() } ?: "-"
+        val protocol = protocolNumber() ?: "-"
         val pids = supported.sorted().joinToString(" ") { "%02X".format(it) }
         val error = errorKind?.let { "${it.name.lowercase()} ($errorDetail)" } ?: "-"
         val log = synchronized(events) { events.joinToString(" | ") }.ifEmpty { "-" }

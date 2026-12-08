@@ -30,6 +30,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -252,6 +253,7 @@ internal fun TripsCard(d: Dependencies) {
     val context = LocalContext.current
     val store = remember { TripStore(context) }
     // null mientras se lee el archivo (para no mostrar "sin viajes" un instante).
+    var visibleCount by rememberSaveable { mutableIntStateOf(30) }
     val loaded by produceState<List<TripSummary>?>(null, d.prefs.tripLog, tripsRevision.intValue) { value = store.all() }
     val scope = rememberCoroutineScope()
     // Si no se pudo escribir el archivo, se dice.
@@ -274,7 +276,12 @@ internal fun TripsCard(d: Dependencies) {
         Button(stringResource(R.string.trips_export), { export.launch("litedash-trips.csv") }, primary = true)
         if (exportFailed) Label(stringResource(R.string.trips_export_failed), Typography.small, c.danger)
         val dates = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale) }
-        for (t in trips.take(30)) TripRow(t, dates, units, locale)
+        for (t in trips.take(visibleCount)) TripRow(t, dates, units, locale)
+        if (visibleCount < trips.size) {
+            Button(stringResource(R.string.trips_show_more, minOf(visibleCount, trips.size), trips.size), {
+                visibleCount += 30
+            })
+        }
     }
 }
 

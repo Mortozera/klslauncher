@@ -20,10 +20,9 @@ internal fun supportsGarage(context: Context): Boolean =
 internal class GarageSurface(
     context: Context,
     paint: Int,
-    accent: Int,
     private val onFailure: () -> Unit,
 ) : GLSurfaceView(context) {
-    private val scene = GarageRenderer(paint, accent) { post { onFailure() } }
+    private val scene = GarageRenderer(paint) { post { onFailure() } }
     private var lastX = 0f
 
     init {
@@ -38,6 +37,14 @@ internal class GarageSurface(
         if (w <= 0 || h <= 0) return
         val scale = minOf(1f, 960f / w, 540f / h)
         holder.setFixedSize((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
+    }
+
+    fun setPalette(accent: Int, wall: Int) {
+        queueEvent {
+            scene.accent = accent
+            scene.wall = wall
+        }
+        requestRender()
     }
 
     fun rotate(delta: Float) {
@@ -67,19 +74,22 @@ internal class GarageSurface(
 
 private class GarageRenderer(
     private val paint: Int,
-    accent: Int,
     private val onFailure: () -> Unit,
 ) : GLSurfaceView.Renderer {
     private val projection = FloatArray(16)
     private val camera = FloatArray(16)
     private val transform = FloatArray(16)
     private val matrix = FloatArray(16)
-    private val geometry = garageGeometry(accent)
+    private val geometry by lazy(::garageGeometry)
     private var program = 0
     private var buffer = 0
     private var position = 0
     private var color = 0
     private var mvp = 0
+    private var accentLocation = 0
+    private var wallLocation = 0
+    var accent = 0x49ceff
+    var wall = 0x202a38
     var angle = INITIAL_ANGLE
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
@@ -94,6 +104,8 @@ private class GarageRenderer(
         position = glGetAttribLocation(program, "aPosition")
         color = glGetAttribLocation(program, "aColor")
         mvp = glGetUniformLocation(program, "uMvp")
+        accentLocation = glGetUniformLocation(program, "uAccent")
+        wallLocation = glGetUniformLocation(program, "uWall")
 
         val vertices = geometry.vertices
         val data = ByteBuffer.allocateDirect(vertices.size * Float.SIZE_BYTES)
@@ -129,6 +141,8 @@ private class GarageRenderer(
     override fun onDrawFrame(gl: GL10?) {
         if (program == 0) return
         glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT)
+        glUniform3f(accentLocation, channel(accent, 16), channel(accent, 8), channel(accent, 0))
+        glUniform3f(wallLocation, channel(wall, 16), channel(wall, 8), channel(wall, 0))
         Matrix.multiplyMM(matrix, 0, projection, 0, camera, 0)
         glUniformMatrix4fv(mvp, 1, false, matrix, 0)
         glDrawArrays(GL_TRIANGLES, 0, geometry.carStart)
@@ -152,9 +166,15 @@ private fun linkGarageProgram(): Int {
         attribute vec4 aColor;
         uniform mat4 uMvp;
         uniform vec3 uPaint;
+        uniform vec3 uAccent;
+        uniform vec3 uWall;
         varying mediump vec3 vColor;
         void main() {
-            vColor = mix(aColor.rgb, max(uPaint, vec3(0.035)) * aColor.rgb, aColor.a);
+            vec3 tint = vec3(1.0);
+            if (aColor.a == 1.0) tint = max(uPaint, vec3(0.035));
+            else if (aColor.a == 2.0) tint = uAccent;
+            else if (aColor.a == 3.0) tint = uWall;
+            vColor = tint * aColor.rgb;
             gl_Position = uMvp * vec4(aPosition, 1.0);
         }
     """.trimIndent())
@@ -193,22 +213,24 @@ private fun channel(color: Int, shift: Int) = (color shr shift and 255) / 255f
 
 private data class GarageGeometry(val vertices: FloatArray, val carStart: Int)
 
-private fun garageGeometry(accent: Int): GarageGeometry {
+private enum class GarageMaterial { SOLID, PAINT, LIGHT, WALL }
+
+private fun garageGeometry(): GarageGeometry {
     val mesh = GarageMesh()
     mesh.box(0f, -.11f, 0f, 12f, .2f, 12f, 0x25303d)
-    mesh.box(0f, 1.75f, -4.5f, 12f, 3.7f, .12f, 0x202a38)
+    mesh.box(0f, 1.75f, -4.5f, 12f, 3.7f, .12f, 0xffffff, GarageMaterial.WALL)
     mesh.box(0f, .01f, 0f, 5.8f, .08f, 5.8f, 0x424e5e)
     for (side in listOf(-1f, 1f)) {
-        mesh.box(side * 2.8f, .06f, 0f, .035f, .015f, 5.65f, accent)
+        mesh.box(side * 2.8f, .06f, 0f, .035f, .015f, 5.65f, 0xffffff, GarageMaterial.LIGHT)
         mesh.box(side * 4.3f, 1.7f, -4.2f, .15f, 3.4f, .25f, 0x344358)
-        mesh.box(side * 3.2f, 2.9f, -4.39f, 2.8f, .07f, .06f, accent)
+        mesh.box(side * 3.2f, 2.9f, -4.39f, 2.8f, .07f, .06f, 0xffffff, GarageMaterial.LIGHT)
         mesh.box(side * 3.9f, .5f, -3.6f, .9f, 1f, .8f, 0x314459)
     }
     val carStart = mesh.vertexCount
-    mesh.box(0f, .64f, 0f, 1.86f, .54f, 3.95f, 0xffffff, painted = true)
+    mesh.box(0f, .64f, 0f, 1.86f, .54f, 3.95f, 0xffffff, GarageMaterial.PAINT)
     mesh.box(0f, .39f, 0f, 1.77f, .19f, 3.98f, 0x252a31)
     mesh.frustum(.9f, 1.43f, .12f, 1.72f, 2.53f, 1.46f, 1.86f, 0x334e65)
-    mesh.box(0f, 1.43f, .12f, 1.5f, .08f, 1.93f, 0xffffff, painted = true)
+    mesh.box(0f, 1.43f, .12f, 1.5f, .08f, 1.93f, 0xffffff, GarageMaterial.PAINT)
     mesh.box(0f, .65f, 1.99f, .89f, .2f, .05f, 0x161d25)
     for (side in listOf(-1f, 1f)) {
         mesh.box(side * .66f, .69f, 1.99f, .36f, .12f, .06f, 0xebf7ff)
@@ -227,22 +249,22 @@ private class GarageMesh {
     val vertices = mutableListOf<Float>()
     val vertexCount get() = vertices.size / 7
 
-    fun box(x: Float, y: Float, z: Float, w: Float, h: Float, d: Float, color: Int, painted: Boolean = false) {
-        frustum(y - h / 2, y + h / 2, z, w, d, w, d, color, x, painted)
+    fun box(x: Float, y: Float, z: Float, w: Float, h: Float, d: Float, color: Int, material: GarageMaterial = GarageMaterial.SOLID) {
+        frustum(y - h / 2, y + h / 2, z, w, d, w, d, color, x, material)
     }
 
     fun frustum(
         bottom: Float, top: Float, z: Float, baseW: Float, baseD: Float,
-        topW: Float, topD: Float, color: Int, x: Float = 0f, painted: Boolean = false,
+        topW: Float, topD: Float, color: Int, x: Float = 0f, material: GarageMaterial = GarageMaterial.SOLID,
     ) {
         val a = corners(x, bottom, z, baseW, baseD)
         val b = corners(x, top, z, topW, topD)
         val shade = floatArrayOf(.58f, .76f, .91f, .69f)
         for (i in a.indices) {
             val next = (i + 1) % a.size
-            quad(a[i], a[next], b[next], b[i], color, shade[i], painted)
+            quad(a[i], a[next], b[next], b[i], color, shade[i], material)
         }
-        quad(b[0], b[1], b[2], b[3], color, 1f, painted)
+        quad(b[0], b[1], b[2], b[3], color, 1f, material)
     }
 
     fun wheel(x: Float, y: Float, z: Float, radius: Float, width: Float, color: Int) {
@@ -257,8 +279,8 @@ private class GarageMesh {
             val aRight = aLeft.copyOf().apply { this[0] = right[0] }
             val bRight = bLeft.copyOf().apply { this[0] = right[0] }
             quad(aLeft, aRight, bRight, bLeft, color, .75f + .2f * cos(a).toFloat())
-            triangle(left, aLeft, bLeft, color, .85f, false)
-            triangle(right, aRight, bRight, color, .91f, false)
+            triangle(left, aLeft, bLeft, color, .85f, GarageMaterial.SOLID)
+            triangle(right, aRight, bRight, color, .91f, GarageMaterial.SOLID)
         }
     }
 
@@ -267,16 +289,16 @@ private class GarageMesh {
         floatArrayOf(x + w / 2, y, z + d / 2), floatArrayOf(x - w / 2, y, z + d / 2),
     )
 
-    private fun quad(a: FloatArray, b: FloatArray, c: FloatArray, d: FloatArray, color: Int, shade: Float, painted: Boolean = false) {
-        triangle(a, b, c, color, shade, painted)
-        triangle(a, c, d, color, shade, painted)
+    private fun quad(a: FloatArray, b: FloatArray, c: FloatArray, d: FloatArray, color: Int, shade: Float, material: GarageMaterial = GarageMaterial.SOLID) {
+        triangle(a, b, c, color, shade, material)
+        triangle(a, c, d, color, shade, material)
     }
 
-    private fun triangle(a: FloatArray, b: FloatArray, c: FloatArray, color: Int, shade: Float, painted: Boolean) {
+    private fun triangle(a: FloatArray, b: FloatArray, c: FloatArray, color: Int, shade: Float, material: GarageMaterial) {
         val red = channel(color, 16) * shade
         val green = channel(color, 8) * shade
         val blue = channel(color, 0) * shade
-        val paint = if (painted) 1f else 0f
+        val materialId = material.ordinal.toFloat()
         for (p in arrayOf(a, b, c)) {
             vertices.add(p[0])
             vertices.add(p[1])
@@ -284,7 +306,7 @@ private class GarageMesh {
             vertices.add(red)
             vertices.add(green)
             vertices.add(blue)
-            vertices.add(paint)
+            vertices.add(materialId)
         }
     }
 }
