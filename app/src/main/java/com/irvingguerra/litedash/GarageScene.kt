@@ -17,6 +17,12 @@ internal fun supportsGarage(context: Context): Boolean =
     (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
         .deviceConfigurationInfo.reqGlEsVersion >= 0x20000
 
+internal enum class GarageCamera(val title: Int, val height: Float, val distance: Float) {
+    SHOWROOM(R.string.garage_camera_showroom, 3.35f, 7.6f),
+    LOW(R.string.garage_camera_low, 1.65f, 7.6f),
+    TOP(R.string.garage_camera_top, 7.7f, 5.2f),
+}
+
 internal class GarageSurface(
     context: Context,
     paint: Int,
@@ -39,10 +45,19 @@ internal class GarageSurface(
         holder.setFixedSize((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
     }
 
-    fun setPalette(accent: Int, wall: Int) {
+    private var lastAccent: Int? = null
+    private var lastWall: Int? = null
+    private var lastCamera: GarageCamera? = null
+
+    fun setScene(accent: Int, wall: Int, camera: GarageCamera) {
+        if (lastAccent == accent && lastWall == wall && lastCamera == camera) return
+        lastAccent = accent
+        lastWall = wall
+        lastCamera = camera
         queueEvent {
             scene.accent = accent
             scene.wall = wall
+            scene.setCamera(camera)
         }
         requestRender()
     }
@@ -77,7 +92,10 @@ private class GarageRenderer(
     private val onFailure: () -> Unit,
 ) : GLSurfaceView.Renderer {
     private val projection = FloatArray(16)
-    private val camera = FloatArray(16)
+    private val camera = FloatArray(16).also {
+        val view = GarageCamera.SHOWROOM
+        Matrix.setLookAtM(it, 0, 0f, view.height, view.distance, 0f, .8f, 0f, 0f, 1f, 0f)
+    }
     private val transform = FloatArray(16)
     private val matrix = FloatArray(16)
     private val geometry by lazy(::garageGeometry)
@@ -135,7 +153,10 @@ private class GarageRenderer(
         val aspect = width.toFloat() / height.coerceAtLeast(1)
         val fieldOfView = if (aspect < 1.4f) 55f else 40f
         Matrix.perspectiveM(projection, 0, fieldOfView, aspect, .25f, 35f)
-        Matrix.setLookAtM(camera, 0, 0f, 3.35f, 7.6f, 0f, .8f, 0f, 0f, 1f, 0f)
+    }
+
+    fun setCamera(view: GarageCamera) {
+        Matrix.setLookAtM(camera, 0, 0f, view.height, view.distance, 0f, .8f, 0f, 0f, 1f, 0f)
     }
 
     override fun onDrawFrame(gl: GL10?) {

@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,10 +46,12 @@ internal fun GarageDialog(
 ) {
     val colors = LocalColors.current
     val context = LocalContext.current
-    var selected by rememberSaveable(activeDesign) {
-        mutableIntStateOf(garageDesigns.indexOfFirst { it.id == activeDesign }.coerceAtLeast(0))
+    val selected = garageDesigns.indexOfFirst { it.id == (d.prefs.garageDesign ?: activeDesign) }.coerceAtLeast(0)
+    val design = garageDesigns[selected]
+    fun selectDesign(offset: Int) {
+        d.prefs.garageDesign = garageDesigns[(selected + offset + garageDesigns.size) % garageDesigns.size].id
     }
-    val design = garageDesigns[selected.coerceIn(garageDesigns.indices)]
+    val camera = GarageCamera.entries.getOrElse(d.prefs.garageCamera) { GarageCamera.SHOWROOM }
     var failed by remember(context) { mutableStateOf(!supportsGarage(context)) }
 
     Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -86,7 +86,11 @@ internal fun GarageDialog(
                         factory = { surface },
                         modifier = Modifier.fillMaxSize(),
                         update = { view ->
-                            view.setPalette((design.accent ?: colors.accent).toArgb(), (design.cardColor ?: colors.surface).toArgb())
+                            view.setScene(
+                                (design.accent ?: colors.accent).toArgb(),
+                                (design.cardColor ?: colors.surface).toArgb(),
+                                camera,
+                            )
                         },
                     )
                     if (onTires != null) TirePills(d, onTires)
@@ -98,17 +102,23 @@ internal fun GarageDialog(
                 ) {
                     Button(stringResource(R.string.garage_left), { surface.rotate(-30f) })
                     Button(stringResource(R.string.garage_right), { surface.rotate(30f) })
-                    Button(stringResource(R.string.garage_reset), surface::resetAngle)
+                    Button(stringResource(R.string.garage_reset), {
+                        d.prefs.garageCamera = GarageCamera.SHOWROOM.ordinal
+                        surface.resetAngle()
+                    })
+                    Button(stringResource(camera.title), {
+                        d.prefs.garageCamera = (camera.ordinal + 1) % GarageCamera.entries.size
+                    })
                     Label(stringResource(R.string.garage_drag), Typography.small, colors.textMuted)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Button(stringResource(R.string.wheel_previous), {
-                        selected = (selected + garageDesigns.lastIndex) % garageDesigns.size
+                        selectDesign(-1)
                     })
                     Label(stringResource(design.name), Typography.label, colors.text, maxLines = 1,
                         modifier = Modifier.weight(1f))
-                    Button(stringResource(R.string.wheel_next), { selected = (selected + 1) % garageDesigns.size })
+                    Button(stringResource(R.string.wheel_next), { selectDesign(1) })
                 }
             }
         }

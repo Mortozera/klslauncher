@@ -970,4 +970,7 @@
     <string name="kls_automations">Automatizaciones</string>
     <string name="kls_resume_usb">Reanudar música local al abrir</string>
     <string name="kls_resume_usb_help">Reanuda la última canción una vez si Archivos es la fuente seleccionada y la canción está disponible.</string>
+    <string name="garage_camera_showroom">Vista de sala</string>
+    <string name="garage_camera_low">Vista baja</string>
+    <string name="garage_camera_top">Vista superior</string>
 </resources>

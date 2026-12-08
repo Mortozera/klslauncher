@@ -12,9 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Label
@@ -63,10 +61,6 @@ private object GreetingSession {
     var played = false
 }
 
-@Composable
-private fun voiceLocale(): Locale =
-    ConfigurationCompat.getLocales(LocalResources.current.configuration)[0] ?: Locale.getDefault()
-
 private fun List<Voice>.forLanguage(locale: Locale): List<Voice> =
     filter { it.locale.language == locale.language }
         .sortedWith(compareByDescending<Voice> { it.locale == locale }.thenByDescending { it.quality }.thenBy { it.name })
@@ -75,7 +69,7 @@ private fun List<Voice>.forLanguage(locale: Locale): List<Voice> =
 internal fun OfflineGreeting(prefs: Preferences) {
     if (GreetingSession.played) return
     val context = LocalContext.current
-    val locale = voiceLocale()
+    val locale = currentLocale()
     val message = stringResource(R.string.offline_voice_greeting)
     LifecycleResumeEffect(context, locale) {
         var session: OfflineSpeech? = null
@@ -95,7 +89,7 @@ internal fun OfflineGreeting(prefs: Preferences) {
 @Composable
 internal fun OfflineVoiceSettings(prefs: Preferences) {
     val context = LocalContext.current
-    val locale = voiceLocale()
+    val locale = currentLocale()
     val message = stringResource(R.string.offline_voice_greeting)
     var speech by remember { mutableStateOf<OfflineSpeech?>(null) }
     var voices by remember(locale) { mutableStateOf<List<Voice>?>(null) }

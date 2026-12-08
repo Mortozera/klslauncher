@@ -916,4 +916,7 @@
     <string name="kls_automations">Automações</string>
     <string name="kls_resume_usb">Retomar música local ao abrir</string>
     <string name="kls_resume_usb_help">Retoma a última faixa uma vez quando Arquivos é a fonte selecionada e a faixa está disponível.</string>
+    <string name="garage_camera_showroom">Vista de exposição</string>
+    <string name="garage_camera_low">Vista baixa</string>
+    <string name="garage_camera_top">Vista superior</string>
 </resources>

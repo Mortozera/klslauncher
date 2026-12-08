@@ -920,4 +920,7 @@
     <string name="kls_automations">Automations</string>
     <string name="kls_resume_usb">Resume local music on startup</string>
     <string name="kls_resume_usb_help">Resumes the last track once if Files is the selected source and the track is available.</string>
+    <string name="garage_camera_showroom">Showroom view</string>
+    <string name="garage_camera_low">Low view</string>
+    <string name="garage_camera_top">Overhead view</string>
 </resources>
