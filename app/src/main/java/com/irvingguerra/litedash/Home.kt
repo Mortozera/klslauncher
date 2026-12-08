@@ -398,9 +398,9 @@ fun TileContent(d: Dependencies, p: Tile, apps: List<App>, car: CarPackage?, rev
         }
         TileTypes.APP -> {
             val app = appKeyOf(p.data)?.let { d.apps.find(apps, it) }
-            AppTile(d.apps, app, named = p.flag(WidgetFlags.NAME)) {
+            FutureWidgetFrame(d.prefs.design, false) { AppTile(d.apps, app, named = p.flag(WidgetFlags.NAME)) {
                 if (app != null) d.apps.open(context, app) else actions.onPanel(Panel.PickApp(p.id))
-            }
+            } }
         }
     }
 }
