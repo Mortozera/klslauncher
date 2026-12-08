@@ -110,10 +110,12 @@ private val YEAR_NUMBER = Regex("\\d{4}")
 /** Un archivo extra (cuadros del giro, vista desde arriba) que se baja encima del auto ya instalado. */
 @Immutable
 data class PackageExtra(val url: String, val bytes: Long, val sha256: String) {
-    internal val isSafe get() = url.startsWith(TRUSTED_FILES) && bytes in 1..MAX_PACKAGE_BYTES && SHA256.matches(sha256)
+    internal val isSafe get() = (url.startsWith(TRUSTED_FILES) || url.startsWith(KLS_TRUSTED_FILES)) && bytes in 1..MAX_PACKAGE_BYTES && SHA256.matches(sha256)
 }
 
 /** De dónde salen los archivos de los autos (la release `catalogo`): lo de otro lado que mande el celular no se baja. */
+private const val KLS_CATALOG_URL = "https://raw.githubusercontent.com/Mortozera/litedashtheme/main/catalog/catalogo.json"
+private const val KLS_TRUSTED_FILES = "https://github.com/Mortozera/litedashtheme/releases/download/catalogo/"
 private const val TRUSTED_FILES = "https://github.com/IrvingGuerra/litedash/releases/download/"
 
 /** Por qué no se pudo bajar o instalar algo del catálogo. */
@@ -259,9 +261,16 @@ class CarRepository(private val context: Context, val catalogUrl: String) {
     }
 
     suspend fun catalog(): List<CatalogEntry> = withContext(Dispatchers.IO) {
-        val cars = JSONObject(readText(catalogUrl)).getJSONArray(CarJson.CARS)
-        // Una entrada mal escrita se salta: no tumba el catálogo de todos.
-        (0 until cars.length()).mapNotNull { i -> runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull() }
+        fun load(url: String): List<CatalogEntry> {
+            val cars = JSONObject(readText(url)).getJSONArray(CarJson.CARS)
+            return (0 until cars.length()).mapNotNull { i ->
+                runCatching { CatalogEntry.fromJson(cars.getJSONObject(i)) }.getOrNull()
+            }
+        }
+        val original = runCatching { load(catalogUrl) }
+        val own = runCatching { load(KLS_CATALOG_URL) }
+        if (original.isFailure && own.getOrNull().isNullOrEmpty()) original.getOrThrow()
+        (own.getOrDefault(emptyList()).filter { it.isSafe } + original.getOrDefault(emptyList())).distinctBy { it.id }
     }.also { catalogCache = System.currentTimeMillis() to it }
 
     /** La entrada de [id] en el último catálogo que se bajó (sin ir a internet); null si no se ha bajado. */
