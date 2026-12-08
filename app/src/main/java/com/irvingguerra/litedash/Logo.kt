@@ -92,9 +92,8 @@ import com.irvingguerra.litedash.core.ui.FileBrowser
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.LocalColors
 import com.irvingguerra.litedash.core.ui.MORSE_ASPECT
-import com.irvingguerra.litedash.core.ui.MORSE_INTRO_MS
 import com.irvingguerra.litedash.core.ui.MorseMark
-import com.irvingguerra.litedash.core.ui.MorseMarkIntro
+import androidx.compose.ui.res.painterResource
 import com.irvingguerra.litedash.core.ui.Radius
 import com.irvingguerra.litedash.core.ui.Segmented
 import com.irvingguerra.litedash.core.ui.SwitchRow
@@ -509,7 +508,6 @@ fun LogoIntro(onDone: () -> Unit) {
     val curtain = remember { Animatable(1f) }
     val alpha = remember { Animatable(0f) }
     val scale = remember { Animatable(0.82f) }
-    val time = remember { Animatable(0f) }
     // Solo se ve al abrir: al terminar (o saltarla) su imagen sale de memoria.
     DisposableEffect(Unit) { onDispose { INTRO.release() } }
     LaunchedEffect(Unit) {
@@ -519,8 +517,9 @@ fun LogoIntro(onDone: () -> Unit) {
         delay(250)
         snapshotFlow { current.loaded }.first { it }
         if (current.image == null) {
-            time.animateTo(MORSE_INTRO_MS.toFloat(), tween(MORSE_INTRO_MS, easing = LinearEasing))
-            delay(450)
+            launch { scale.animateTo(1f, tween(850, easing = FastOutSlowInEasing)) }
+            alpha.animateTo(1f, tween(450))
+            delay(500)
         } else {
             launch { scale.animateTo(1f, tween(1400, easing = FastOutSlowInEasing)) }
             alpha.animateTo(1f, tween(600))
@@ -544,7 +543,13 @@ fun LogoIntro(onDone: () -> Unit) {
                 Modifier.fillMaxSize(0.55f).graphicsLayer { scaleX = scale.value; scaleY = scale.value; this.alpha = alpha.value },
                 contentAlignment = Alignment.Center,
             ) { Image(image, null, Modifier.fillMaxSize(0.7f)) }
-            logo.loaded -> MorseMarkIntro({ time.value }, Modifier.fillMaxWidth(0.33f).aspectRatio(MORSE_ASPECT))
+            logo.loaded -> Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.fillMaxWidth(0.36f).aspectRatio(1f).graphicsLayer {
+                    scaleX = scale.value; scaleY = scale.value; this.alpha = alpha.value
+                },
+            )
         }
     }
 }
