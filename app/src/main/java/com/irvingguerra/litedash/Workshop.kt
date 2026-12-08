@@ -636,16 +636,27 @@ private fun LiveSensors(d: Dependencies) {
     // Los que da el auto, los calculados (consumo, turbo) y el voltaje (lo mide el adaptador si el auto no).
     val readable = readableSignals(d)
     val signals = remember(readable) { readable.sortedBy { SENSOR_ORDER.indexOf(it).let { i -> if (i < 0) SENSOR_ORDER.size else i } } }
-    SettingsCard(stringResource(R.string.obd_live)) {
-        TileGrid(signals, minWidth = 170.dp, maxColumns = 4) { signal, modifier -> SensorTile(d, signal, units, locale, modifier) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var showCharts by rememberSaveable { mutableStateOf(true) }
+    val visible = signals.filter { signal ->
+        matchesSensorQuery(stringResource(sensorName(signal)), signal, query)
+    }
+    SettingsCard("KLS Diagnostic Pro") {
+        Label("${signals.size} sinais disponíveis nesta conexão", Typography.body)
+        TextInput(query, { query = it.take(80) }, "Pesquisar sensor", Modifier.fillMaxWidth())
+        SwitchRow("Mini gráficos em tempo real", showCharts, { showCharts = it })
+        if (visible.isEmpty()) Label("Nenhum sensor correspondente disponível.", Typography.body)
+        TileGrid(visible, minWidth = 170.dp, maxColumns = 4) { signal, modifier ->
+            androidx.compose.runtime.key(signal) { SensorTile(d, signal, units, locale, modifier, showCharts) }
+        }
     }
 }
 
 /** Una tarjeta por sensor: cada dato nuevo solo vuelve a dibujar la suya. */
 @Composable
-private fun SensorTile(d: Dependencies, signal: String, units: UnitChoice, locale: java.util.Locale, modifier: Modifier) {
+private fun SensorTile(d: Dependencies, signal: String, units: UnitChoice, locale: java.util.Locale, modifier: Modifier, showCharts: Boolean = true) {
     val value = d.bus.watch(signal)
-    val series = rememberSeries(d, signal)
+    val series = if (showCharts) rememberSeries(d, signal) else emptyList()
     StatTile(
         name = stringResource(sensorName(signal)),
         value = value?.let { sensorText(signal, it, units, locale) } ?: "—",

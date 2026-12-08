@@ -71,6 +71,9 @@ internal fun GaragePhotoProfile(d: Dependencies) {
     var plate by remember { mutableStateOf(prefs.getString("plate", "") ?: "") }
     var mileage by remember { mutableStateOf(prefs.getString("mileage", "") ?: "") }
     var fuel by remember { mutableStateOf(prefs.getString("fuel", "") ?: "") }
+    var insurance by remember { mutableStateOf(prefs.getString("insurance", "") ?: "") }
+    var licensing by remember { mutableStateOf(prefs.getString("licensing", "") ?: "") }
+    var tireSize by remember { mutableStateOf(prefs.getString("tireSize", "") ?: "") }
     var notes by remember { mutableStateOf(prefs.getString("notes", "") ?: "") }
     LaunchedEffect(file) {
         photo = withContext(Dispatchers.IO) { runCatching { file.openRead().use { BitmapFactory.decodeStream(it) } }.getOrNull() }
@@ -114,6 +117,9 @@ internal fun GaragePhotoProfile(d: Dependencies) {
         TextInput(plate, { plate = it.uppercase().take(10); prefs.edit { putString("plate", plate) } }, "Placa", Modifier.fillMaxWidth())
         TextInput(mileage, { mileage = it.filter(Char::isDigit).take(7); prefs.edit { putString("mileage", mileage) } }, "Odômetro (km)", Modifier.fillMaxWidth())
         TextInput(fuel, { fuel = it.take(40); prefs.edit { putString("fuel", fuel) } }, "Combustível", Modifier.fillMaxWidth())
+        TextInput(tireSize, { tireSize = it.take(40); prefs.edit { putString("tireSize", tireSize) } }, "Medida dos pneus", Modifier.fillMaxWidth())
+        TextInput(insurance, { insurance = it.take(80); prefs.edit { putString("insurance", insurance) } }, "Vencimento do seguro", Modifier.fillMaxWidth())
+        TextInput(licensing, { licensing = it.take(80); prefs.edit { putString("licensing", licensing) } }, "Vencimento do licenciamento", Modifier.fillMaxWidth())
         TextInput(notes, { notes = it.take(300); prefs.edit { putString("notes", notes) } }, "Observações", Modifier.fillMaxWidth())
         Label("Foto e dados armazenados localmente. O odômetro manual não altera as leituras OBD2.", Typography.small)
     }
