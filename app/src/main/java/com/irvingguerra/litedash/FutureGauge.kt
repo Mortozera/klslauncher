@@ -15,8 +15,8 @@ internal val futureGaugeIds = listOf("cyber_blue", "black_gold_elite", "carbon_r
 /** A genuine extruded annular mesh, projected with perspective and lit per face.
  * Software rendering avoids an additional GL surface for every dashboard widget.
  */
-private data class Vertex(val x: Float, val y: Float, val z: Float)
-private data class Face(val vertices: List<Vertex>, val light: Float)
+internal data class Vertex(val x: Float, val y: Float, val z: Float)
+internal data class Face(val vertices: List<Vertex>, val light: Float)
 private fun mesh(index: Int): List<Face> {
     val segments = listOf(12,4,16,8,2,6,3,10,24,5)[index]
     val faces = mutableListOf<Face>()
@@ -51,7 +51,13 @@ internal fun FutureGaugeTrim(id: String?, modifier: Modifier) {
     val index = futureGaugeIds.indexOf(id ?: return)
     if (index < 0) return
     val accent = LocalColors.current.accent
-    val faces = androidx.compose.runtime.remember(index) { mesh(index) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val downloaded = androidx.compose.runtime.produceState<List<Face>?>(null, id) {
+        value = null
+        value = FutureModelLoader.load(context, id, "gauge")?.let { decodeFutureMesh(it) }
+    }
+    val fallback = androidx.compose.runtime.remember(index) { mesh(index) }
+    val faces = downloaded.value ?: fallback
     Canvas(modifier) {
         val radius = minOf(size.width,size.height)*.44f
         val tilt = .24f + index%3*.06f
