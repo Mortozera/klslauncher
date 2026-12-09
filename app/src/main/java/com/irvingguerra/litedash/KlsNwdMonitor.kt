@@ -69,6 +69,7 @@ internal fun KlsNwdMonitor() {
     val events = remember { mutableStateMapOf<String, Pair<Long, String>>() }
     val counts = remember { mutableStateMapOf<String, Int>() }
     val history = remember { mutableStateListOf<String>() }
+    var serviceReport by remember { mutableStateOf("Toque em verificar serviços") }
     var selected by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("Aguardando") }
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -112,6 +113,8 @@ internal fun KlsNwdMonitor() {
     }
     SettingsCard("KLS NWD · Diagnóstico experimental", "Somente escuta. Eventos externos não autenticados; não representam medições confirmadas. Não use para manobras.") {
         Label(status, Typography.subtitle)
+        Button("Verificar serviços NWD", { serviceReport = klsNwdServiceReport(context) })
+        Label(serviceReport, Typography.body)
         Label("Eventos detectados: ${counts.size}/${nwdEvents.size} · Total: ${counts.values.sum()}", Typography.body)
         Label("Android API ${Build.VERSION.SDK_INT} · ${Build.MANUFACTURER} ${Build.MODEL}", Typography.body)
         Button(if (selected) "Mostrar todos os eventos" else "Mostrar somente recebidos", { selected = !selected })
@@ -128,7 +131,7 @@ internal fun KlsNwdMonitor() {
             val report = nwdEvents.entries.joinToString("\n") { (action, name) ->
                 "$name ($action): " + (events[action]?.second ?: "Sem evento") + " | total: " + (counts[action] ?: 0)
             }
-            clipboard.setText(androidx.compose.ui.text.AnnotatedString("KLS NWD — dados não autenticados\n" + report + "\nAndroid API ${Build.VERSION.SDK_INT} · ${Build.MANUFACTURER} ${Build.MODEL}\nHistórico (tempo desde boot):\n" + history.joinToString("\n")))
+            clipboard.setText(androidx.compose.ui.text.AnnotatedString("KLS NWD — dados não autenticados\n" + report + "\nServiços:\n" + serviceReport + "\nAndroid API ${Build.VERSION.SDK_INT} · ${Build.MANUFACTURER} ${Build.MODEL}\nHistórico (tempo desde boot):\n" + history.joinToString("\n")))
         })
     }
 }
