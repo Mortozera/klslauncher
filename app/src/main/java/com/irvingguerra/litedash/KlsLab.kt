@@ -36,6 +36,7 @@ internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
         Button("Perfis de volume", { page = 7 }, primary = page == 7)
         Button("KLS Service Pro", { page = 8 }, primary = page == 8)
         Button("CANBUS NWD · Diagnóstico", { page = 9 }, primary = page == 9)
+        Button("KLS Control · Android", { page = 10 }, primary = page == 10)
         Button("Diagnóstico veicular", { d.obdModule = true; openWorkshopPage(WorkshopPage.SENSORS); open(SettingsSection.WORKSHOP) })
     }
     when (page) {
@@ -48,6 +49,7 @@ internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
         6 -> KlsDriverProfiles(d)
         7 -> KlsAudioPresets()
         9 -> KlsNwdMonitor()
+        10 -> KlsDeviceControls()
         else -> KlsServicePro()
     }
 }
