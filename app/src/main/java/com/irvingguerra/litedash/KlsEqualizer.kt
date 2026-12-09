@@ -1,6 +1,6 @@
 package com.irvingguerra.litedash
 
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.Typography
@@ -8,12 +8,19 @@ import com.irvingguerra.litedash.feature.player.Player
 
 @Composable
 internal fun KlsEqualizer() {
+    var message by remember { mutableStateOf("") }
     SettingsCard("KLS Music Pro", "Equalizador da sessão do player próprio. Não controla DSP de fábrica, aplicativos externos ou rádio AAC com decodificador próprio.") {
         val bands = Player.eqBands
         if (bands.isEmpty()) {
             Label("Inicie uma música USB no player nativo. Equalizador indisponível nesta sessão.", Typography.body)
         } else {
             Button(if (Player.eqEnabled) "Desativar equalizador" else "Ativar equalizador", { Player.enableEq(!Player.eqEnabled) })
+            Button("Equalização neutra", { Player.resetEq() })
+            for (slot in 1..3) {
+                Button("Salvar perfil $slot", { Player.saveEqProfile(slot); message = "Perfil $slot salvo" })
+                Button("Aplicar perfil $slot", { message = if (Player.loadEqProfile(slot)) "Perfil $slot aplicado" else "Perfil vazio ou incompatível" })
+            }
+            if (message.isNotEmpty()) Label(message, Typography.body)
             for ((index, hz, level) in bands) {
                 Label("$hz Hz · ${level / 100f} dB", Typography.body)
                 Button("Reduzir $hz Hz", { Player.adjustEq(index, -100) }, enabled = Player.eqEnabled)

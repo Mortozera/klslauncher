@@ -100,9 +100,44 @@ object Player {
         private set
     var eqRange by mutableStateOf(0..0)
         private set
+    private fun eqPrefs() = app.getSharedPreferences("kls_equalizer", Context.MODE_PRIVATE)
+    fun saveEqProfile(slot: Int) {
+        if (slot !in 1..3 || eqBands.isEmpty()) return
+        eqPrefs().edit().putString("profile_$slot", eqBands.joinToString(",") { "${it.second}:${it.third}" }).apply()
+    }
+    fun loadEqProfile(slot: Int): Boolean {
+        if (slot !in 1..3) return false
+        val e = equalizer ?: return false
+        val raw = eqPrefs().getString("profile_$slot", null) ?: return false
+        val levels = raw.split(",").mapNotNull { entry ->
+            val parts = entry.split(":")
+            val hz = parts.getOrNull(0)?.toIntOrNull()
+            val level = parts.getOrNull(1)?.toIntOrNull()
+            if (hz != null && level != null) hz to level else null
+        }.toMap()
+        if (eqBands.isEmpty() || eqBands.any { it.second !in levels }) return false
+        return runCatching {
+            eqBands.forEach { (index, hz, _) -> e.setBandLevel(index.toShort(), levels.getValue(hz).coerceIn(eqRange).toShort()) }
+            refreshEq(e)
+            persistEq()
+            true
+        }.getOrDefault(false)
+    }
+    private fun persistEq() {
+        if (eqBands.isEmpty()) return
+        eqPrefs().edit().putBoolean("enabled", eqEnabled).putString("last", eqBands.joinToString(",") { "${it.second}:${it.third}" }).apply()
+    }
+    fun resetEq() {
+        val e = equalizer ?: return
+        runCatching {
+            eqBands.forEach { (index, _, _) -> e.setBandLevel(index.toShort(), 0.coerceIn(eqRange).toShort()) }
+            refreshEq(e)
+            persistEq()
+        }
+    }
     fun enableEq(on: Boolean) {
         val e = equalizer ?: return
-        runCatching { e.enabled = on; eqEnabled = e.enabled }
+        runCatching { e.enabled = on; eqEnabled = e.enabled; persistEq() }
     }
     fun adjustEq(band: Int, delta: Int) {
         val e = equalizer ?: return
@@ -111,6 +146,7 @@ object Player {
             val level = (e.getBandLevel(band.toShort()).toInt() + delta).coerceIn(eqRange)
             e.setBandLevel(band.toShort(), level.toShort())
             refreshEq(e)
+            persistEq()
         }
     }
     private fun refreshEq(e: android.media.audiofx.Equalizer) {
@@ -123,7 +159,17 @@ object Player {
             val id = p.audioSessionId
             if (id <= 0) return
             equalizer = android.media.audiofx.Equalizer(0, id)
-            refreshEq(equalizer!!)
+            val e = equalizer!!
+            refreshEq(e)
+            val levels = eqPrefs().getString("last", "").orEmpty().split(",").mapNotNull { entry ->
+                val parts = entry.split(":")
+                val hz = parts.getOrNull(0)?.toIntOrNull()
+                val level = parts.getOrNull(1)?.toIntOrNull()
+                if (hz != null && level != null) hz to level else null
+            }.toMap()
+            eqBands.forEach { (index, hz, _) -> levels[hz]?.let { e.setBandLevel(index.toShort(), it.coerceIn(eqRange).toShort()) } }
+            e.enabled = eqPrefs().getBoolean("enabled", false)
+            refreshEq(e)
         }.onFailure { releaseEq() }
     }
     private fun releaseEq() {
