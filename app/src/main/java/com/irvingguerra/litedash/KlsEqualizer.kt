@@ -10,6 +10,14 @@ import com.irvingguerra.litedash.feature.player.Player
 internal fun KlsEqualizer() {
     var message by remember { mutableStateOf("") }
     SettingsCard("KLS Music Pro", "Equalizador da sessão do player próprio. Não controla DSP de fábrica, aplicativos externos ou rádio AAC com decodificador próprio.") {
+        val bass = Player.bassLevel
+        val spatial = Player.spatialLevel
+        Label("Reforço de graves: " + (bass?.let { "${it / 10}%" } ?: "Indisponível"), Typography.body)
+        Button("Graves −", { Player.adjustBass(-100) }, enabled = bass != null)
+        Button("Graves +", { Player.adjustBass(100) }, enabled = bass != null)
+        Label("Virtualização sonora: " + (spatial?.let { "${it / 10}%" } ?: "Indisponível"), Typography.body)
+        Button("Virtualização −", { Player.adjustSpatial(-100) }, enabled = spatial != null)
+        Button("Virtualização +", { Player.adjustSpatial(100) }, enabled = spatial != null)
         val bands = Player.eqBands
         if (bands.isEmpty()) {
             Label("Inicie uma música USB no player nativo. Equalizador indisponível nesta sessão.", Typography.body)

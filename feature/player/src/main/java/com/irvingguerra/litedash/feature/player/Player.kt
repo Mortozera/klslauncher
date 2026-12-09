@@ -93,6 +93,48 @@ object Player {
     // Las etiquetas y la carátula en su propio hilo: el logo de una estación (red, segundos) no retrasa el audio de la siguiente.
     private val art = Executors.newSingleThreadExecutor { Thread(it, "player-art") }
     private var player: MediaPlayer? = null
+    private var bass: android.media.audiofx.BassBoost? = null
+    private var spatial: android.media.audiofx.Virtualizer? = null
+    var bassLevel by mutableStateOf<Int?>(null)
+        private set
+    var spatialLevel by mutableStateOf<Int?>(null)
+        private set
+    fun adjustBass(delta: Int) {
+        val effect = bass ?: return
+        runCatching {
+            val next = ((bassLevel ?: 0) + delta).coerceIn(0, 1000)
+            effect.setStrength(next.toShort())
+            effect.enabled = next > 0
+            bassLevel = if (effect.enabled) effect.roundedStrength.toInt() else 0
+            eqPrefs().edit().putInt("bass", bassLevel ?: 0).apply()
+        }
+    }
+    fun adjustSpatial(delta: Int) {
+        val effect = spatial ?: return
+        runCatching {
+            val next = ((spatialLevel ?: 0) + delta).coerceIn(0, 1000)
+            effect.setStrength(next.toShort())
+            effect.enabled = next > 0
+            spatialLevel = if (effect.enabled) effect.roundedStrength.toInt() else 0
+            eqPrefs().edit().putInt("spatial", spatialLevel ?: 0).apply()
+        }
+    }
+    private fun attachEffects(id: Int) {
+        runCatching {
+            bass = android.media.audiofx.BassBoost(0, id)
+            if (bass?.strengthSupported == true) {
+                bassLevel = 0
+                adjustBass(eqPrefs().getInt("bass", 0))
+            }
+        }
+        runCatching {
+            spatial = android.media.audiofx.Virtualizer(0, id)
+            if (spatial?.strengthSupported == true) {
+                spatialLevel = 0
+                adjustSpatial(eqPrefs().getInt("spatial", 0))
+            }
+        }
+    }
     private var equalizer: android.media.audiofx.Equalizer? = null
     var eqBands by mutableStateOf(emptyList<Triple<Int, Int, Int>>())
         private set
@@ -257,6 +299,12 @@ object Player {
 
     private fun releaseAudio() {
         releaseEq()
+        runCatching { bass?.release() }
+        runCatching { spatial?.release() }
+        bass = null
+        spatial = null
+        bassLevel = null
+        spatialLevel = null
         player?.release()
         player = null
         aac?.stop()
@@ -392,6 +440,7 @@ object Player {
             setOnPreparedListener {
                 if (myLoad != load) return@setOnPreparedListener
                 attachEq(it)
+                if (it.audioSessionId > 0) attachEffects(it.audioSessionId)
                 // Las canciones de una carpeta o USB no traen duración: la da el reproductor (para la barra de avance).
                 if (item is Track && item.durationMs <= 0) {
                     preparedDuration = it.duration.toLong()
