@@ -9,6 +9,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.irvingguerra.litedash.core.ui.Button
 import com.irvingguerra.litedash.core.ui.Label
 import com.irvingguerra.litedash.core.ui.Typography
 import kotlinx.coroutines.delay
@@ -22,17 +23,23 @@ private val nwdEvents = linkedMapOf(
     "com.nwd.action.tmps.state" to "TPMS",
     "com.nwd.action.tmps.alarm" to "Alarme TPMS",
     "com.nwd.action.ACTION_CAN_BATTERY_VOLTAGE" to "Bateria CAN",
-    "com.nwd.action.ACTION_CARTYPE_TIME_CHANGE" to "Relógio veicular"
+    "com.nwd.action.ACTION_CARTYPE_TIME_CHANGE" to "Relógio veicular",
+    "com.nwd.action.ACTION_PORTRAIT_AIR_ELEMENT" to "Climatização",
+    "com.nwd.ACTION_OS_BACK_LIGHT_STATE_CHANGE" to "Brilho",
+    "com.nwd.android.ACTION_OS_VOLUME_STATE_CHANGE" to "Volume Android",
+    "com.nwd.action.tmps.device" to "Dispositivo TPMS"
 )
 
 @Composable
 internal fun KlsNwdMonitor() {
     val context = LocalContext.current
     val events = remember { mutableStateMapOf<String, Pair<Long, String>>() }
+    val counts = remember { mutableStateMapOf<String, Int>() }
     var status by remember { mutableStateOf("Aguardando") }
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LifecycleResumeEffect(context) {
         events.clear()
+        counts.clear()
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val action = intent.action ?: return
@@ -45,6 +52,7 @@ internal fun KlsNwdMonitor() {
                     }.getOrDefault("Formato não reconhecido")
                 } else "Evento recebido"
                 events[action] = SystemClock.elapsedRealtime() to raw
+                counts[action] = ((counts[action] ?: 0) + 1).coerceAtMost(1000000)
             }
         }
         val filter = IntentFilter().apply { nwdEvents.keys.forEach { addAction(it) } }
@@ -63,10 +71,11 @@ internal fun KlsNwdMonitor() {
     }
     SettingsCard("KLS NWD · Diagnóstico experimental", "Somente escuta. Eventos externos não autenticados; não representam medições confirmadas. Não use para manobras.") {
         Label(status, Typography.subtitle)
+        Button("Limpar contadores", { events.clear(); counts.clear() })
         for ((action, name) in nwdEvents) {
             val event = events[action]
             val age = event?.let { (now - it.first).coerceAtLeast(0) / 1000 }
-            Label("$name: " + if (event == null) "Sem evento" else "${event.second} · ${age}s atrás", Typography.body)
+            Label("$name: " + if (event == null) "Sem evento" else "${event.second} · ${age}s atrás · ${counts[action] ?: 0} eventos", Typography.body)
         }
         Label("Direção: valor bruto, escala e unidade ainda não verificadas.", Typography.body)
     }
