@@ -41,7 +41,10 @@ private val nwdEvents = linkedMapOf(
     "com.nwd.can.action_show_car_door_4volkswagen" to "Portas (protocolo alternativo)",
     "com.nwd.can.action.action_show_car_warnning_info" to "Avisos do veículo",
     "com.nwd.can.ACTION_CARTYPE_CHANGED" to "Alteração do tipo de veículo",
-    "com.nwd.can.ACTION_BACK_SHOW_RADAR" to "Radar traseiro"
+    "com.nwd.can.ACTION_BACK_SHOW_RADAR" to "Radar traseiro",
+    "com.nwd.ACTION_CAN_DOOR_WINDOW" to "Portas e vidros",
+    "com.nwd.action_hide_radar" to "Ocultação do radar",
+    "com.nwd.can.ACTION_RADAR_SOUND" to "Evento sonoro do radar"
 )
 
 private val nwdKeys = listOf(
@@ -66,6 +69,7 @@ internal fun KlsNwdMonitor() {
     val events = remember { mutableStateMapOf<String, Pair<Long, String>>() }
     val counts = remember { mutableStateMapOf<String, Int>() }
     val history = remember { mutableStateListOf<String>() }
+    var selected by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("Aguardando") }
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LifecycleResumeEffect(context) {
@@ -110,8 +114,10 @@ internal fun KlsNwdMonitor() {
         Label(status, Typography.subtitle)
         Label("Eventos detectados: ${counts.size}/${nwdEvents.size} · Total: ${counts.values.sum()}", Typography.body)
         Label("Android API ${Build.VERSION.SDK_INT} · ${Build.MANUFACTURER} ${Build.MODEL}", Typography.body)
+        Button(if (selected) "Mostrar todos os eventos" else "Mostrar somente recebidos", { selected = !selected })
         Button("Limpar contadores", { events.clear(); counts.clear(); history.clear() })
         for ((action, name) in nwdEvents) {
+            if (selected && action !in events) continue
             val event = events[action]
             val age = event?.let { (now - it.first).coerceAtLeast(0) / 1000 }
             Label("$name: " + if (event == null) "Sem evento" else "${event.second} · ${age}s atrás · ${counts[action] ?: 0} eventos", Typography.body)
@@ -119,10 +125,10 @@ internal fun KlsNwdMonitor() {
         Label("Direção: valor bruto, escala e unidade ainda não verificadas.", Typography.body)
         val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
         Button("Copiar diagnóstico", {
-            val report = nwdEvents.entries.joinToString("\\n") { (action, name) ->
+            val report = nwdEvents.entries.joinToString("\n") { (action, name) ->
                 "$name ($action): " + (events[action]?.second ?: "Sem evento") + " | total: " + (counts[action] ?: 0)
             }
-            clipboard.setText(androidx.compose.ui.text.AnnotatedString("KLS NWD — dados não autenticados\\n" + report + "\nAndroid API ${Build.VERSION.SDK_INT} · ${Build.MANUFACTURER} ${Build.MODEL}\nHistórico (tempo desde boot):\n" + history.joinToString("\n")))
+            clipboard.setText(androidx.compose.ui.text.AnnotatedString("KLS NWD — dados não autenticados\n" + report + "\nAndroid API ${Build.VERSION.SDK_INT} · ${Build.MANUFACTURER} ${Build.MODEL}\nHistórico (tempo desde boot):\n" + history.joinToString("\n")))
         })
     }
 }
