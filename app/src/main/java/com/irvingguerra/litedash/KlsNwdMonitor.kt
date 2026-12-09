@@ -27,8 +27,28 @@ private val nwdEvents = linkedMapOf(
     "com.nwd.action.ACTION_PORTRAIT_AIR_ELEMENT" to "Climatização",
     "com.nwd.ACTION_OS_BACK_LIGHT_STATE_CHANGE" to "Brilho",
     "com.nwd.android.ACTION_OS_VOLUME_STATE_CHANGE" to "Volume Android",
-    "com.nwd.action.tmps.device" to "Dispositivo TPMS"
+    "com.nwd.action.tmps.device" to "Dispositivo TPMS",
+    "com.nwd.can.action_show_aircondition" to "Dados de climatização",
+    "com.nwd.can.action_show_car_door" to "Dados das portas",
+    "com.nwd.can.action_show_radar" to "Dados do radar",
+    "com.nwd.action.360.backcar" to "Câmera 360"
 )
+
+private val nwdKeys = listOf(
+    "extra_steerwheel_angle", "extra_can_door_state", "extra_car_door",
+    "extra_can_radar_state", "extra_radar", "extra_aircondition", "extra_portrait_air",
+    "extra_tmps_state", "extra_tmps_device", "extra_voltage_value", "extra_mcu_time",
+    "extra_light_state", "extra_volume_state", "extra_volume", "extra_backcar_state"
+)
+
+internal fun nwdRawValue(value: Any?): String? = when (value) {
+    is Int, is Long, is Short, is Byte, is Boolean -> value.toString()
+    is Float -> value.takeIf { it.isFinite() }?.toString()
+    is Double -> value.takeIf { it.isFinite() }?.toString()
+    is ByteArray -> value.take(32).joinToString(",") { (it.toInt() and 255).toString() }
+    is IntArray -> value.take(32).joinToString(",")
+    else -> null
+}
 
 @Composable
 internal fun KlsNwdMonitor() {
@@ -44,13 +64,16 @@ internal fun KlsNwdMonitor() {
             override fun onReceive(context: Context, intent: Intent) {
                 val action = intent.action ?: return
                 if (action !in nwdEvents) return
-                val raw = if (action == "com.nwd.action.steerwheel_angle") {
-                    runCatching {
+                val raw = runCatching {
+                    @Suppress("DEPRECATION")
+                    val extras = intent.extras
+                    nwdKeys.mapNotNull { name ->
                         @Suppress("DEPRECATION")
-                        val value = intent.extras?.get("extra_steerwheel_angle")
-                        if (value is Number) value.toString() else "Formato não reconhecido"
-                    }.getOrDefault("Formato não reconhecido")
-                } else "Evento recebido"
+                        val value = extras?.get(name)
+                        val formatted = nwdRawValue(value)
+                        formatted?.let { "$name=$it" }
+                    }.take(8).joinToString(" · ").ifEmpty { "Sem campo primitivo reconhecido" }
+                }.getOrDefault("Formato não reconhecido")
                 events[action] = SystemClock.elapsedRealtime() to raw
                 counts[action] = ((counts[action] ?: 0) + 1).coerceAtMost(1000000)
             }
