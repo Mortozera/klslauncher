@@ -61,6 +61,7 @@ internal fun KlsNwdMonitor() {
     val context = LocalContext.current
     val events = remember { mutableStateMapOf<String, Pair<Long, String>>() }
     val counts = remember { mutableStateMapOf<String, Int>() }
+    val history = remember { mutableStateListOf<String>() }
     var status by remember { mutableStateOf("Aguardando") }
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LifecycleResumeEffect(context) {
@@ -83,6 +84,8 @@ internal fun KlsNwdMonitor() {
                 }.getOrDefault("Formato não reconhecido")
                 events[action] = SystemClock.elapsedRealtime() to raw
                 counts[action] = ((counts[action] ?: 0) + 1).coerceAtMost(1000000)
+                if (history.size >= 40) history.removeAt(0)
+                history.add("${SystemClock.elapsedRealtime()} ms | $action | $raw")
             }
         }
         val filter = IntentFilter().apply { nwdEvents.keys.forEach { addAction(it) } }
@@ -101,7 +104,7 @@ internal fun KlsNwdMonitor() {
     }
     SettingsCard("KLS NWD · Diagnóstico experimental", "Somente escuta. Eventos externos não autenticados; não representam medições confirmadas. Não use para manobras.") {
         Label(status, Typography.subtitle)
-        Button("Limpar contadores", { events.clear(); counts.clear() })
+        Button("Limpar contadores", { events.clear(); counts.clear(); history.clear() })
         for ((action, name) in nwdEvents) {
             val event = events[action]
             val age = event?.let { (now - it.first).coerceAtLeast(0) / 1000 }
@@ -113,7 +116,7 @@ internal fun KlsNwdMonitor() {
             val report = nwdEvents.entries.joinToString("\\n") { (action, name) ->
                 "$name ($action): " + (events[action]?.second ?: "Sem evento") + " | total: " + (counts[action] ?: 0)
             }
-            clipboard.setText(androidx.compose.ui.text.AnnotatedString("KLS NWD — dados não autenticados\\n" + report))
+            clipboard.setText(androidx.compose.ui.text.AnnotatedString("KLS NWD — dados não autenticados\\n" + report + "\nHistórico (tempo desde boot):\n" + history.joinToString("\n")))
         })
     }
 }
