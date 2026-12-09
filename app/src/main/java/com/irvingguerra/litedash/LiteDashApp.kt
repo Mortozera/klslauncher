@@ -124,6 +124,8 @@ class LiteDashApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        KlsRecovery.install(this)
+        if (KlsRecovery.active) return
         // Los autos instalados se leen en otro hilo mientras Android arma la pantalla.
         CarRepository.prefetch(this)
         // Los avisos llegan aquí solo si el usuario dio acceso a notificaciones (el mismo de la música).
@@ -135,13 +137,13 @@ class LiteDashApp : Application() {
         }
         watchUsbOffer()
         // La caché del mapa «Completo» de OSM ya no se usa: se borra una vez, en otro hilo.
-        thread(name = "old-map-cache") { TileStore.dropRetiredCache(this) }
+        thread(name = "old-map-cache") { runCatching { TileStore.dropRetiredCache(this) } }
         // Un idioma bajado (el elegido o, con «Como el sistema», el del sistema) se pone al día solo (la lista se revisa a
         // lo más una vez al día). Los textos de la aplicación cambian al momento; la ventana abierta, al volver a crearse.
         val language = Language.read(this).ifBlank {
             systemLanguage(primaryLocale(baseContext.resources.configuration)) { LanguagePacks.file(this, it).exists() }
         }
-        if (language.isNotEmpty() && language !in BUILT_IN_LANGUAGES) thread(name = "language") { updateLanguage(this, language) }
+        if (language.isNotEmpty() && language !in BUILT_IN_LANGUAGES) thread(name = "language") { runCatching { updateLanguage(this, language) } }
     }
 
     /**

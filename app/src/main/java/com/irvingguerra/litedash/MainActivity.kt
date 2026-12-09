@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (KlsRecovery.active) { KlsRecovery.show(this); return }
         liveTask = taskId
         liveOwner = System.identityHashCode(this)
         // Abierta desde otra app con un lugar (geo:): el mapa en grande lo enseña.
@@ -77,7 +78,7 @@ class MainActivity : ComponentActivity() {
      * si cuadra, no vuelve a medir todo.
      */
     private fun refit() {
-        if (isDestroyed) return
+        if (isDestroyed || KlsRecovery.active) return
         if (dependencies.prefs.hideStatusBar) applyStatusBar(window, true)
         val view = window.decorView
         ViewCompat.requestApplyInsets(view)
@@ -98,11 +99,11 @@ class MainActivity : ComponentActivity() {
         resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     // Idioma elegido en Ajustes (o el del sistema si no eligió).
-    override fun attachBaseContext(base: Context) = super.attachBaseContext(contextWithLanguage(base))
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(if (KlsRecovery.active) base else contextWithLanguage(base))
 
     // Con un idioma bajado, sus recursos no los pone al día Android ([TranslatedResources.sync]).
     override fun onConfigurationChanged(newConfig: Configuration) {
-        syncTranslated(resources, newConfig)
+        if (!KlsRecovery.active) syncTranslated(resources, newConfig)
         super.onConfigurationChanged(newConfig)
     }
 
@@ -114,7 +115,7 @@ class MainActivity : ComponentActivity() {
 
     // Mandos al volante: llegan como teclas normales de Android mientras LiteDash está al frente.
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
-        dependencies.wheel.onKey(event, dependencies.music) || super.onKeyDown(keyCode, event)
+        (!KlsRecovery.active && dependencies.wheel.onKey(event, dependencies.music)) || super.onKeyDown(keyCode, event)
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
         dependencies.wheel.onKey(event, dependencies.music) || super.onKeyUp(keyCode, event)
@@ -123,16 +124,19 @@ class MainActivity : ComponentActivity() {
     // busca seguido solo si alguna se ve; avisarle no lo crea (sin celular vinculado no existe hasta que se pide).
     override fun onStart() {
         super.onStart()
+        if (KlsRecovery.active) return
         if (visibleWindows++ == 0) (application as LiteDashApp).phoneIfCreated()?.visible(true)
     }
 
     override fun onStop() {
         super.onStop()
+        if (KlsRecovery.active) return
         if (--visibleWindows == 0) (application as LiteDashApp).phoneIfCreated()?.visible(false)
     }
 
     override fun onResume() {
         super.onResume()
+        if (KlsRecovery.active) return
         inFront = true
         dependencies.music.cancelReturn()
         // Al abrir LiteDash se busca al celular vinculado. Sin vínculo el enlace ni se arma (Ajustes → Celular lo arma
