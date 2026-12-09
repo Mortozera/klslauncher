@@ -37,7 +37,11 @@ private val nwdEvents = linkedMapOf(
     "com.nwd.can.action_show_volume_status" to "Estado do volume",
     "com.nwd.can.action_show_aircondition_portrait" to "Climatização vertical",
     "com.nwd.can.action_show_car_door_portrait" to "Portas (vertical)",
-    "com.nwd.can.action_show_radar_portrait" to "Radar (vertical)"
+    "com.nwd.can.action_show_radar_portrait" to "Radar (vertical)",
+    "com.nwd.can.action_show_car_door_4volkswagen" to "Portas (protocolo alternativo)",
+    "com.nwd.can.action.action_show_car_warnning_info" to "Avisos do veículo",
+    "com.nwd.can.ACTION_CARTYPE_CHANGED" to "Alteração do tipo de veículo",
+    "com.nwd.can.ACTION_BACK_SHOW_RADAR" to "Radar traseiro"
 )
 
 private val nwdKeys = listOf(
@@ -74,17 +78,17 @@ internal fun KlsNwdMonitor() {
                 val raw = runCatching {
                     @Suppress("DEPRECATION")
                     val extras = intent.extras
-                    val keys = (nwdKeys + (extras?.keySet()?.filter { it.startsWith("extra_") && it.length <= 80 }?.sorted()?.take(24) ?: emptyList())).distinct()
+                    val keys = (nwdKeys + (extras?.keySet()?.filter { it.length in 1..80 && it.all { c -> c.isLetterOrDigit() || c in "_.-" } }?.sorted()?.take(48) ?: emptyList())).distinct()
                     keys.mapNotNull { name ->
                         @Suppress("DEPRECATION")
                         val value = extras?.get(name)
                         val formatted = nwdRawValue(value)
-                        formatted?.let { "$name=$it" }
-                    }.take(8).joinToString(" · ").ifEmpty { "Sem campo primitivo reconhecido" }
+                        formatted?.let { "$name [${value?.javaClass?.simpleName ?: "?"}]=$it" }
+                    }.take(16).joinToString(" · ").ifEmpty { "Sem campo primitivo reconhecido" }
                 }.getOrDefault("Formato não reconhecido")
                 events[action] = SystemClock.elapsedRealtime() to raw
                 counts[action] = ((counts[action] ?: 0) + 1).coerceAtMost(1000000)
-                if (history.size >= 40) history.removeAt(0)
+                if (history.size >= 100) history.removeAt(0)
                 history.add("${SystemClock.elapsedRealtime()} ms | $action | $raw")
             }
         }
@@ -104,6 +108,8 @@ internal fun KlsNwdMonitor() {
     }
     SettingsCard("KLS NWD · Diagnóstico experimental", "Somente escuta. Eventos externos não autenticados; não representam medições confirmadas. Não use para manobras.") {
         Label(status, Typography.subtitle)
+        Label("Eventos detectados: ${counts.size}/${nwdEvents.size} · Total: ${counts.values.sum()}", Typography.body)
+        Label("Android API ${Build.VERSION.SDK_INT} · ${Build.MANUFACTURER} ${Build.MODEL}", Typography.body)
         Button("Limpar contadores", { events.clear(); counts.clear(); history.clear() })
         for ((action, name) in nwdEvents) {
             val event = events[action]
@@ -116,7 +122,7 @@ internal fun KlsNwdMonitor() {
             val report = nwdEvents.entries.joinToString("\\n") { (action, name) ->
                 "$name ($action): " + (events[action]?.second ?: "Sem evento") + " | total: " + (counts[action] ?: 0)
             }
-            clipboard.setText(androidx.compose.ui.text.AnnotatedString("KLS NWD — dados não autenticados\\n" + report + "\nHistórico (tempo desde boot):\n" + history.joinToString("\n")))
+            clipboard.setText(androidx.compose.ui.text.AnnotatedString("KLS NWD — dados não autenticados\\n" + report + "\nAndroid API ${Build.VERSION.SDK_INT} · ${Build.MANUFACTURER} ${Build.MODEL}\nHistórico (tempo desde boot):\n" + history.joinToString("\n")))
         })
     }
 }
