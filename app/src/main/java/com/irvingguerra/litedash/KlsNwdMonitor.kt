@@ -31,7 +31,13 @@ private val nwdEvents = linkedMapOf(
     "com.nwd.can.action_show_aircondition" to "Dados de climatização",
     "com.nwd.can.action_show_car_door" to "Dados das portas",
     "com.nwd.can.action_show_radar" to "Dados do radar",
-    "com.nwd.action.360.backcar" to "Câmera 360"
+    "com.nwd.action.360.backcar" to "Câmera 360",
+    "com.nwd.can.action_show_full_aircondition" to "Climatização completa",
+    "com.nwd.can.action_show_camera_mode_setting" to "Modo da câmera",
+    "com.nwd.can.action_show_volume_status" to "Estado do volume",
+    "com.nwd.can.action_show_aircondition_portrait" to "Climatização vertical",
+    "com.nwd.can.action_show_car_door_portrait" to "Portas (vertical)",
+    "com.nwd.can.action_show_radar_portrait" to "Radar (vertical)"
 )
 
 private val nwdKeys = listOf(
@@ -67,7 +73,8 @@ internal fun KlsNwdMonitor() {
                 val raw = runCatching {
                     @Suppress("DEPRECATION")
                     val extras = intent.extras
-                    nwdKeys.mapNotNull { name ->
+                    val keys = (nwdKeys + (extras?.keySet()?.filter { it.startsWith("extra_") && it.length <= 80 }?.sorted()?.take(24) ?: emptyList())).distinct()
+                    keys.mapNotNull { name ->
                         @Suppress("DEPRECATION")
                         val value = extras?.get(name)
                         val formatted = nwdRawValue(value)
@@ -101,5 +108,12 @@ internal fun KlsNwdMonitor() {
             Label("$name: " + if (event == null) "Sem evento" else "${event.second} · ${age}s atrás · ${counts[action] ?: 0} eventos", Typography.body)
         }
         Label("Direção: valor bruto, escala e unidade ainda não verificadas.", Typography.body)
+        val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+        Button("Copiar diagnóstico", {
+            val report = nwdEvents.entries.joinToString("\\n") { (action, name) ->
+                "$name ($action): " + (events[action]?.second ?: "Sem evento") + " | total: " + (counts[action] ?: 0)
+            }
+            clipboard.setText(androidx.compose.ui.text.AnnotatedString("KLS NWD — dados não autenticados\\n" + report))
+        })
     }
 }
