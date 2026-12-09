@@ -226,6 +226,19 @@ object Player {
     private var session: MediaSession? = null
     private var focus: AudioFocusRequest? = null
     private var ducked = false
+    var stereoBalance by mutableStateOf(0)
+        private set
+    fun adjustBalance(delta: Int) {
+        stereoBalance = (stereoBalance + delta).coerceIn(-100, 100)
+        eqPrefs().edit().putInt("balance", stereoBalance).apply()
+        player?.let { runCatching { applyStereoVolume(it) } }
+    }
+    private fun applyStereoVolume(p: MediaPlayer) {
+        val gain = if (ducked) DUCK_VOLUME else 1f
+        val left = gain * (1f - stereoBalance.coerceAtLeast(0) / 100f)
+        val right = gain * (1f + stereoBalance.coerceAtMost(0) / 100f)
+        p.setVolume(left, right)
+    }
     /** Se pausó por una llamada o un aviso: al terminar, sigue solo. */
     private var resumeAfterFocus = false
     /** Qué versión de la cola va cargándose (una carga vieja no debe pisar a la nueva). */
@@ -237,6 +250,7 @@ object Player {
     /** Llamar una vez (lo hace el app al arrancar): guarda el contexto y conecta el botón de aleatorio. */
     fun init(context: Context) {
         app = context.applicationContext
+        stereoBalance = eqPrefs().getInt("balance", 0).coerceIn(-100, 100)
         OwnShuffle.attach(PlayerStore(app).shuffle, ::shuffle)
     }
 
@@ -468,7 +482,7 @@ object Player {
             }
         }
         // La navegación sigue hablando: la canción que empieza (la siguiente) también va baja.
-        if (ducked) p.setVolume(DUCK_VOLUME, DUCK_VOLUME)
+        applyStereoVolume(p)
         player = p
         io.execute {
             try {
@@ -623,9 +637,9 @@ object Player {
                 pause()
                 resumeAfterFocus = wasPlaying
             }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> { player?.setVolume(DUCK_VOLUME, DUCK_VOLUME); aac?.setVolume(DUCK_VOLUME); ducked = true }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> { ducked = true; player?.let(::applyStereoVolume); aac?.setVolume(DUCK_VOLUME) }
             AudioManager.AUDIOFOCUS_GAIN -> {
-                if (ducked) { player?.setVolume(1f, 1f); aac?.setVolume(1f); ducked = false }
+                if (ducked) { ducked = false; player?.let(::applyStereoVolume); aac?.setVolume(1f) }
                 if (resumeAfterFocus) { resumeAfterFocus = false; resume() }
             }
         }

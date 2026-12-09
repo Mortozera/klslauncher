@@ -10,6 +10,14 @@ import com.irvingguerra.litedash.feature.player.Player
 internal fun KlsEqualizer() {
     var message by remember { mutableStateOf("") }
     SettingsCard("KLS Music Pro", "Equalizador da sessão do player próprio. Não controla DSP de fábrica, aplicativos externos ou rádio AAC com decodificador próprio.") {
+        Label("Balance estéreo: " + when {
+            Player.stereoBalance < 0 -> "Esquerda ${-Player.stereoBalance}%"
+            Player.stereoBalance > 0 -> "Direita ${Player.stereoBalance}%"
+            else -> "Centro"
+        }, Typography.body)
+        Button("Esquerda", { Player.adjustBalance(-10) })
+        Button("Centralizar", { Player.adjustBalance(-Player.stereoBalance) })
+        Button("Direita", { Player.adjustBalance(10) })
         val bass = Player.bassLevel
         val spatial = Player.spatialLevel
         Label("Reforço de graves: " + (bass?.let { "${it / 10}%" } ?: "Indisponível"), Typography.body)
