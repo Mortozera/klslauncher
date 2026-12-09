@@ -69,6 +69,7 @@
 
     <!-- "Abrir LiteDash al encender" (apagado de fábrica): saber que la pantalla encendió y, desde
          Android 10, poder ponerse al frente sola ("Mostrar sobre otras apps", lo da el usuario). -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Regresar al inicio tras abrir encima una app de música o de fábrica (permiso normal, sin pregunta). -->

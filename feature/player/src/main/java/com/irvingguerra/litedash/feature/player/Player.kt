@@ -93,6 +93,46 @@ object Player {
     // Las etiquetas y la carátula en su propio hilo: el logo de una estación (red, segundos) no retrasa el audio de la siguiente.
     private val art = Executors.newSingleThreadExecutor { Thread(it, "player-art") }
     private var player: MediaPlayer? = null
+    private var equalizer: android.media.audiofx.Equalizer? = null
+    var eqBands by mutableStateOf(emptyList<Triple<Int, Int, Int>>())
+        private set
+    var eqEnabled by mutableStateOf(false)
+        private set
+    var eqRange by mutableStateOf(0..0)
+        private set
+    fun enableEq(on: Boolean) {
+        val e = equalizer ?: return
+        runCatching { e.enabled = on; eqEnabled = e.enabled }
+    }
+    fun adjustEq(band: Int, delta: Int) {
+        val e = equalizer ?: return
+        if (band !in eqBands.indices) return
+        runCatching {
+            val level = (e.getBandLevel(band.toShort()).toInt() + delta).coerceIn(eqRange)
+            e.setBandLevel(band.toShort(), level.toShort())
+            refreshEq(e)
+        }
+    }
+    private fun refreshEq(e: android.media.audiofx.Equalizer) {
+        eqRange = e.bandLevelRange.let { it[0].toInt()..it[1].toInt() }
+        eqBands = (0 until e.numberOfBands.toInt()).map { Triple(it, e.getCenterFreq(it.toShort()) / 1000, e.getBandLevel(it.toShort()).toInt()) }
+        eqEnabled = e.enabled
+    }
+    private fun attachEq(p: MediaPlayer) {
+        runCatching {
+            val id = p.audioSessionId
+            if (id <= 0) return
+            equalizer = android.media.audiofx.Equalizer(0, id)
+            refreshEq(equalizer!!)
+        }.onFailure { releaseEq() }
+    }
+    private fun releaseEq() {
+        runCatching { equalizer?.release() }
+        equalizer = null
+        eqBands = emptyList()
+        eqEnabled = false
+        eqRange = 0..0
+    }
     /** Radio AAC en vivo (lo que MediaPlayer no sabe arrancar); null si suena por [player]. */
     private var aac: AacStream? = null
     private var session: MediaSession? = null
@@ -170,6 +210,7 @@ object Player {
     }
 
     private fun releaseAudio() {
+        releaseEq()
         player?.release()
         player = null
         aac?.stop()
@@ -304,6 +345,7 @@ object Player {
             setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             setOnPreparedListener {
                 if (myLoad != load) return@setOnPreparedListener
+                attachEq(it)
                 // Las canciones de una carpeta o USB no traen duración: la da el reproductor (para la barra de avance).
                 if (item is Track && item.durationMs <= 0) {
                     preparedDuration = it.duration.toLong()

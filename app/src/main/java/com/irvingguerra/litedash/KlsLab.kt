@@ -37,6 +37,7 @@ internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
         Button("KLS Service Pro", { page = 8 }, primary = page == 8)
         Button("CANBUS NWD · Diagnóstico", { page = 9 }, primary = page == 9)
         Button("KLS Control · Android", { page = 10 }, primary = page == 10)
+        Button("KLS Music Pro · Equalizador", { page = 11 }, primary = page == 11)
         Button("Diagnóstico veicular", { d.obdModule = true; openWorkshopPage(WorkshopPage.SENSORS); open(SettingsSection.WORKSHOP) })
     }
     when (page) {
@@ -50,6 +51,7 @@ internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
         7 -> KlsAudioPresets()
         9 -> KlsNwdMonitor()
         10 -> KlsDeviceControls()
+        11 -> KlsEqualizer()
         else -> KlsServicePro()
     }
 }
