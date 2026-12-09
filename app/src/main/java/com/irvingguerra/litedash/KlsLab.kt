@@ -40,6 +40,8 @@ internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
         Button("KLS Music Pro · Equalizador", { page = 11 }, primary = page == 11)
         Button("KLS File Center", { page = 12 }, primary = page == 12)
         Button("KLS System · Informações", { page = 13 }, primary = page == 13)
+        Button("KLS Black Box · GPS", { page = 14 }, primary = page == 14)
+        Button("KLS App Manager", { page = 15 }, primary = page == 15)
         Button("Diagnóstico veicular", { d.obdModule = true; openWorkshopPage(WorkshopPage.SENSORS); open(SettingsSection.WORKSHOP) })
     }
     when (page) {
@@ -56,6 +58,8 @@ internal fun KlsLab(d: Dependencies, open: (SettingsSection) -> Unit) {
         11 -> KlsEqualizer()
         12 -> KlsFileCenter()
         13 -> KlsSystemInfo()
+        14 -> KlsTripRecorder(d)
+        15 -> KlsAppManager()
         else -> KlsServicePro()
     }
 }
